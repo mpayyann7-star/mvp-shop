@@ -1,1 +1,152 @@
 
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MVP SHOP Cameroun</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f4f7;color:#14263b}
+header{background:#14263b;color:white;padding:20px}
+h1{margin:0;color:#ffb52e}
+input,select{padding:12px;width:100%;border:1px solid #ccc;border-radius:8px;margin:8px 0}
+button{background:#ffb52e;color:#14263b;border:0;padding:12px;border-radius:8px;font-weight:bold;cursor:pointer}
+nav{display:flex;gap:8px;padding:12px;overflow:auto}
+.hero{background:#14263b;color:white;padding:30px;margin:12px;border-radius:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;padding:12px}
+.product{background:white;padding:15px;border-radius:12px}
+.photo{font-size:65px;text-align:center;background:#edf0f4;padding:20px;border-radius:10px}
+.price{font-weight:bold;font-size:18px}
+section{padding:20px}
+footer{background:#14263b;color:white;text-align:center;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<h1>MVP SHOP</h1>
+<p>🇨🇲 Marketplace Cameroun</p>
+<input id="search" placeholder="Rechercher un produit..." oninput="show()">
+<button onclick="openCart()">🛒 Panier (<span id="count">0</span>)</button>
+</header>
+<nav id="categories"></nav>
+<div class="hero">
+<h2>Tout ce dont vous avez besoin</h2>
+<p>Mode, beauté, électronique, maison et sport.</p>
+<p>Bienvenue sur MVP SHOP Cameroun.</p>
+</div>
+<div id="catalog" class="grid"></div>
+<section id="cart" hidden>
+<h2>Mon panier</h2>
+<div id="items"></div>
+<h3 id="total"></h3>
+<select id="payment">
+<option>Orange Money</option>
+<option>MTN Mobile Money</option>
+</select>
+<button onclick="checkout()">Simuler la commande</button>
+<p>Aucun paiement réel.</p>
+</section>
+<section>
+<h2>Devenir vendeur</h2>
+<form id="seller">
+<input name="shop" placeholder="Nom de votre boutique" required>
+<input name="product" placeholder="Nom du produit" required>
+<input name="price" type="number" min="1" placeholder="Prix en FCFA" required>
+<select name="category">
+<option>Mode</option>
+<option>Beauté</option>
+<option>Électronique</option>
+<option>Maison</option>
+<option>Sport</option>
+</select>
+<button>Publier un produit test</button>
+</form>
+</section>
+<footer>
+<h2>MVP SHOP</h2>
+<p>Orange Money | MTN MoMo</p>
+<p>Prototype de démonstration</p>
+</footer>
+<script>
+let products=[
+["Smartphone",85000,"📱","Électronique"],
+["Perruque",35000,"💇🏾‍♀️","Beauté"],
+["Baskets",18000,"👟","Mode"],
+["Parfum",15000,"🧴","Beauté"],
+["Écouteurs",12500,"🎧","Électronique"],
+["Sac à main",20000,"👜","Mode"],
+["Mixeur",25000,"🍹","Maison"],
+["Ballon",10000,"⚽","Sport"]
+];
+let basket=[];
+let category="Tout";
+const money=n=>n.toLocaleString("fr-FR")+" FCFA";
+const el=id=>document.getElementById(id);
+["Tout","Mode","Beauté","Électronique","Maison","Sport"].forEach(c=>{
+let b=document.createElement("button");
+b.textContent=c;
+b.onclick=()=>{category=c;show()};
+el("categories").append(b);
+});
+function show(){
+el("catalog").replaceChildren();
+products.forEach((p,i)=>{
+if(category!=="Tout"&&p[3]!==category)return;
+if(!p[0].toLowerCase().includes(el("search").value.toLowerCase()))return;
+let d=document.createElement("div");
+d.className="product";
+let photo=document.createElement("div");
+photo.className="photo";
+photo.textContent=p[2];
+let title=document.createElement("h3");
+title.textContent=p[0];
+let price=document.createElement("p");
+price.className="price";
+price.textContent=money(p[1]);
+let b=document.createElement("button");
+b.textContent="Ajouter au panier";
+b.onclick=()=>{basket.push(i);update()};
+d.append(photo,title,price,b);
+el("catalog").append(d);
+});
+}
+function update(){
+el("count").textContent=basket.length;
+el("items").replaceChildren();
+basket.forEach((i,j)=>{
+let row=document.createElement("p");
+row.textContent=products[i][0]+" — "+money(products[i][1])+" ";
+let b=document.createElement("button");
+b.textContent="Retirer";
+b.onclick=()=>{basket.splice(j,1);update()};
+row.append(b);
+el("items").append(row);
+});
+el("total").textContent="Total : "+money(basket.reduce((s,i)=>s+products[i][1],0));
+}
+function openCart(){
+el("cart").hidden=false;
+update();
+el("cart").scrollIntoView();
+}
+function checkout(){
+if(!basket.length){alert("Votre panier est vide");return}
+alert("Commande simulée via "+el("payment").value+". Aucun paiement effectué.");
+basket=[];update();
+}
+el("seller").onsubmit=e=>{
+e.preventDefault();
+let f=new FormData(e.target);
+products.push([f.get("product"),Number(f.get("price")),"📦",f.get("category")]);
+category="Tout";
+el("search").value="";
+show();
+e.target.reset();
+alert("Produit test ajouté au catalogue");
+};
+show();update();
+</script>
+</body>
+</html>
+
