@@ -101,3 +101,222 @@ $('seller').onsubmit = async e => {
   }
 };
 </script>
+
+<script>
+(() => {
+const adminUID = 'b537dae2-1b66-4d9d-a905-7c119f6b9c4d';
+const isAdmin = () => user?.id === adminUID;
+let currentPage = 'buyer';
+
+const account = node('section', undefined, 'panel');
+account.id = 'account';
+account.append(node('h2', 'Mon compte'));
+account.append($('login'), $('authStatus'), $('logout'));
+$('vendor').before(account);
+
+const accountBtn = btn('Mon compte', () => role('account'));
+const adminBtn = btn('Administration', () => role('admin'));
+accountBtn.dataset.role = 'account';
+adminBtn.dataset.role = 'admin';
+$('roles').append(accountBtn, adminBtn);
+
+$('history').style.display = '';
+$('history').querySelector('h2').textContent = 'Mes commandes';
+
+$('admin').replaceChildren(
+  node('h2', 'Gestion des commandes')
+);
+const adminOrders = node('div');
+$('admin').append(adminOrders);
+
+$('payment').append(
+  node('option', 'Paiement à la livraison')
+);
+$('payment').value = 'Paiement à la livraison';
+
+$('checkout').disabled = false;
+$('checkout').textContent = 'Passer commande';
+
+const delivery = node('form');
+delivery.hidden = true;
+delivery.innerHTML = `
+<h3>Informations de livraison</h3>
+<input name="name" placeholder="Nom complet" required maxlength="100">
+<input name="phone" type="tel" placeholder="Téléphone +237" required maxlength="25">
+<input name="city" placeholder="Ville" required maxlength="80">
+<input name="address" placeholder="Quartier et adresse" required maxlength="250">
+<p>Aucun paiement en ligne. Frais de livraison à confirmer.</p>
+<button type="submit">Confirmer la commande</button>
+`;
+$('cart').append(delivery);
+
+$('checkout').onclick = () => {
+  if (!products.some(p => basket[p.id] > 0))
+    return alert('Votre panier est vide.');
+  if (!user) {
+    role('account');
+    $('authStatus').textContent =
+      'Connectez-vous ou créez un compte pour commander.';
+    return;
+  }
+  delivery.hidden = false;
+};
+
+delivery.onsubmit = async e => {
+  e.preventDefault();
+  if (!user) return;
+  const f = new FormData(delivery);
+  const items = {};
+  for (const p of products) {
+    const q = basket[p.id];
+    if (Number.isSafeInteger(q) && q > 0)
+      items[p.id] = q;
+  }
+  if (!Object.keys(items).length)
+    return alert('Panier vide.');
+
+  const submit = delivery.querySelector('button');
+  submit.disabled = true;
+
+  try {
+    const {data, error} = await db.rpc('create_order', {
+      p_name: f.get('name'),
+      p_phone: f.get('phone'),
+      p_city: f.get('city'),
+      p_address: f.get('address'),
+      p_items: items,
+      p_payment: $('payment').value
+    });
+
+    if (error) throw error;
+
+    basket = {};
+    update();
+    delivery.reset();
+    delivery.hidden = true;
+    alert('Commande enregistrée : ' + data);
+    await refresh();
+    await showOrders();
+  } catch (error) {
+    alert(error.message);
+  } finally {
+    submit.disabled = false;
+  }
+};
+
+async function showOrders() {
+  $('orders').replaceChildren();
+  adminOrders.replaceChildren();
+
+  if (!user) return;
+  const uid = user.id;
+  const admin = isAdmin();
+
+  let query = db.from('orders')
+    .select('*')
+    .order('created_at', {ascending:false});
+
+  if (!admin) query = query.eq('buyer_id', uid);
+
+  const {data, error} = await query;
+  if (user?.id !== uid) return;
+
+  if (error) {
+    $('orders').textContent = error.message;
+    if (admin) adminOrders.textContent = error.message;
+    return;
+  }
+
+  for (const o of data) {
+    const description =
+      money(Number(o.total)) + ' — ' + o.status;
+
+    if (o.buyer_id === uid)
+      $('orders').append(node('p', description));
+
+    if (!admin) continue;
+
+    const card = node('div', undefined, 'item');
+
+    card.append(
+      node('strong', o.customer_name),
+      node('p', o.phone),
+      node('p', o.city + ' — ' + o.address),
+      node('p', description),
+      node('p', o.payment_method)
+    );
+
+    for (const item of o.items || [])
+      card.append(node('p', item.name + ' × ' + item.quantity));
+
+    const statuses = [
+      'En attente', 'En préparation', 'Expédiée', 'Livrée'
+    ];
+    const next = statuses[statuses.indexOf(o.status) + 1];
+
+    if (next && o.status !== 'Livrée' && statuses.includes(o.status)) {
+      card.append(btn(next, async () => {
+        if (!isAdmin()) return;
+        const {error} = await db.from('orders')
+          .update({status:next})
+          .eq('id', o.id)
+          .eq('status', o.status)
+          .select('id')
+          .single();
+        if (error) alert(error.message);
+        else await showOrders();
+      }));
+    }
+
+    adminOrders.append(card);
+  }
+  if (!data.some(o => o.buyer_id === uid))
+    $('orders').textContent = 'Aucune commande.';
+  if (admin && !data.length)
+    adminOrders.textContent = 'Aucune commande.';
+}
+
+role = function(r) {
+  if ((r === 'admin' || r === 'vendor') && !isAdmin())
+    r = 'account';
+
+  currentPage = r;
+
+  for (const id of ['nav','hero','heading','catalog','search','cartBtn'])
+    $(id).hidden = r !== 'buyer';
+
+  $('cart').hidden = true;
+  $('history').hidden = r !== 'buyer' || !user;
+  $('account').hidden = r !== 'account';
+  $('vendor').hidden = r !== 'vendor';
+  $('admin').hidden = r !== 'admin';
+
+  document.querySelectorAll('[data-role]').forEach(b => {
+    b.style.background =
+      b.dataset.role === r ? '#ffb52e' : '#e9edf1';
+  });
+
+  showOrders();
+};
+
+authUI = function() {
+  $('seller').hidden = !isAdmin();
+  $('login').hidden = !!user;
+  $('logout').hidden = !user;
+  $('authStatus').textContent =
+    user ? 'Connecté : ' + user.email : '';
+  adminBtn.hidden = !isAdmin();
+  document.querySelector('[data-role="vendor"]').hidden = !isAdmin();
+
+  $('orders').replaceChildren();
+  adminOrders.replaceChildren();
+  dash();
+
+  setTimeout(() => role(currentPage), 0);
+};
+
+document.querySelector('.notice').textContent =
+  'MVP SHOP 5.0 — Commandes en ligne. Paiements à confirmer.';
+authUI();
+})();
+</script>
