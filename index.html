@@ -15,3 +15,89 @@ $('checkout').disabled=true;$('history').style.display='none';
 db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;authUI();});refresh();
 </script></body></html>
 <!-- MVP SHOP 4.0 - Deployment update -->
+
+<script>
+const photoInput = document.createElement('input');
+photoInput.type = 'file';
+photoInput.accept = 'image/jpeg,image/png,image/webp';
+const preview = document.createElement('img');
+preview.style.cssText = 'width:150px;border-radius:10px';
+preview.hidden = true;
+
+const photoURL = document.querySelector('#seller input[name="photo"]');
+photoURL.before(photoInput, preview);
+photoURL.hidden = true;
+
+let previewURL;
+photoInput.onchange = () => {
+  if (previewURL) URL.revokeObjectURL(previewURL);
+  const file = photoInput.files[0];
+  preview.hidden = !file;
+  if (file) {
+    previewURL = URL.createObjectURL(file);
+    preview.src = previewURL;
+  }
+};
+
+$('seller').onsubmit = async e => {
+  e.preventDefault();
+  if (!user) return;
+  const form = e.target;
+  const f = new FormData(form);
+  const file = photoInput.files[0];
+  const submit = form.querySelector('button');
+  let photo = null;
+  let path = null;
+  submit.disabled = true;
+  $('status').textContent = 'Publication en cours...';
+
+  try {
+    if (file) {
+      const types = {
+        'image/jpeg': 'jpg',
+        'image/png': 'png',
+        'image/webp': 'webp'
+      };
+      if (!types[file.type] || file.size > 5 * 1024 * 1024)
+        throw new Error('Image JPG, PNG ou WEBP de 5 Mo maximum.');
+
+      path = user.id + '/' + crypto.randomUUID() + '.' + types[file.type];
+
+      const {error} = await db.storage
+        .from('Product-image')
+        .upload(path, file, {upsert:false});
+
+      if (error) {
+        path = null;
+        throw error;
+      }
+
+      photo = db.storage
+        .from('Product-image')
+        .getPublicUrl(path).data.publicUrl;
+    }
+
+    const {error} = await db.from('products').insert({
+      seller_id: user.id,
+      name: f.get('name'),
+      description: f.get('description'),
+      category: f.get('cat'),
+      price: Number(f.get('price')),
+      stock: Number(f.get('stock')),
+      image_url: photo
+    });
+
+    if (error) throw error;
+    path = null;
+    form.reset();
+    preview.hidden = true;
+    $('status').textContent = 'Produit publié avec succès.';
+    await refresh();
+  } catch (error) {
+    if (path) await db.storage.from('Product-image').remove([path]);
+    $('status').textContent = error.message;
+  } finally {
+    submit.disabled = false;
+  }
+};
+</script>
