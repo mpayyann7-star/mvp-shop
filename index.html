@@ -662,3 +662,97 @@ a[href*="wa.me"] {
   color: white !important;
 }
 </style>
+
+<style>
+body > div:first-child:has(button[onclick*="mvpLanguage"]) {
+  background: #022C22 !important;
+  border-radius: 0 !important;
+  border-bottom: 1px solid #D4AF37;
+}
+
+.hero, .banner {
+  background: linear-gradient(
+    135deg, #022C22, #047857
+  ) !important;
+  border: 1px solid #D4AF37;
+  box-shadow: 0 8px 24px #064E3B25;
+}
+
+header h1, .brand, .logo {
+  color: #F4C76B !important;
+  letter-spacing: 1px;
+}
+
+.hero h1, .hero h2 {
+  color: #FFFFFF !important;
+}
+</style>
+
+<script>
+(function () {
+  function updateMarket() {
+    const en = document.documentElement.lang === "en";
+    document.title = "MVP MARKET";
+
+    const elements = document.querySelectorAll(
+      "header, .hero, .banner, .notice, .status, footer, h1, h2, h3, small, p, span"
+    );
+
+    elements.forEach(el => {
+      if (el.closest(".product, .product-card, form")) return;
+
+      Array.from(el.childNodes).forEach(node => {
+        if (node.nodeType !== 3) return;
+
+        let text = node.nodeValue;
+
+        text = text.replace(/MVP SHOP/gi, "MVP MARKET");
+
+        text = text.replace(
+          /🇨🇲\s*Le marché international en ligne|Le marché international en ligne|The international online marketplace|🌍\s*Achetez local, vendez partout\.|🌍\s*Shop locally, sell globally\./g,
+          en
+            ? "🌍 Shop locally, sell globally."
+            : "🌍 Achetez local, vendez partout."
+        );
+
+        text = text.replace(
+          /BIENVENUE SUR MVP MARKET|WELCOME TO MVP MARKET/g,
+          en
+            ? "WELCOME TO MVP MARKET"
+            : "BIENVENUE SUR MVP MARKET"
+        );
+
+        text = text.replace(
+          /Vos envies, à portée de clic\.|Everything you want, one click away\.|Vos envies, sans frontières\.|Your desires, without borders\./g,
+          en
+            ? "Your desires, without borders."
+            : "Vos envies, sans frontières."
+        );
+
+        if (node.nodeValue !== text) {
+          node.nodeValue = text;
+        }
+      });
+    });
+  }
+
+  updateMarket();
+
+  new MutationObserver(updateMarket).observe(
+    document.body,
+    {
+      childList: true,
+      subtree: true,
+      characterData: true
+    }
+  );
+
+  new MutationObserver(updateMarket).observe(
+    document.documentElement,
+    {
+      attributes: true,
+      attributeFilter: ["lang"]
+    }
+  );
+})();
+</script>
