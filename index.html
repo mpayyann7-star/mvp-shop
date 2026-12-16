@@ -150,19 +150,21 @@ delivery.innerHTML = `
 `;
 $('cart').append(delivery);
 
-$('checkout').onclick = () => {
+$('checkout').onclick = async () => {
   if (!products.some(p => basket[p.id] > 0))
     return alert('Votre panier est vide.');
-  if (!user) {
-    role('account');
-    $('authStatus').textContent =
-      'Connectez-vous ou créez un compte pour commander.';
-    return;
-  }
-  delivery.hidden = false;
-};
 
-delivery.onsubmit = async e => {
+  if (!user) {
+    const { data, error } =
+      await db.auth.signInAnonymously();
+
+    if (error) return alert(error.message);
+
+    user = data.user;
+  }
+
+  delivery.hidden = false;
+};delivery.onsubmit = async e => {
   e.preventDefault();
   if (!user) return;
   const f = new FormData(delivery);
