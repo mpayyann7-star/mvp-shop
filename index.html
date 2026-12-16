@@ -756,3 +756,46 @@ header h1, .brand, .logo {
   );
 })();
 </script>
+
+<style>
+#mvp-official-logo {
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+  border-radius: 50%;
+  border: 2px solid #D4AF37;
+  box-shadow: 0 4px 15px #00000030;
+  display: block;
+  margin-bottom: 12px;
+}
+</style>
+
+<script>
+(function () {
+  const logo = "9AF6DD14-81F9-4DCD-BBF1-B599AC448D48.png";
+
+  const header = document.querySelector("header");
+
+  if (header && !document.getElementById("mvp-official-logo")) {
+    const img = document.createElement("img");
+    img.id = "mvp-official-logo";
+    img.src = logo;
+    img.alt = "MVP MARKET";
+    header.prepend(img);
+  }
+
+  document.querySelectorAll('link[rel="icon"]')
+    .forEach(el => el.remove());
+
+  const favicon = document.createElement("link");
+  favicon.rel = "icon";
+  favicon.type = "image/png";
+  favicon.href = logo;
+  document.head.appendChild(favicon);
+
+  const appleIcon = document.createElement("link");
+  appleIcon.rel = "apple-touch-icon";
+  appleIcon.href = logo;
+  document.head.appendChild(appleIcon);
+})();
+</script>
