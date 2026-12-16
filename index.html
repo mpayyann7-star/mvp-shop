@@ -390,3 +390,25 @@ authUI();db.channel('mvp-orders-live')
    box-shadow:0 4px 12px #0003;">
    💬 WhatsApp
 </a>
+<script>
+(function () {
+  const originalAlert = window.alert;
+
+  window.alert = function(message) {
+    originalAlert.call(window, message);
+
+    if (String(message).includes("Commande enregistrée")) {
+      const texte =
+        "Bonjour MVP SHOP 🇨🇲\n\n" +
+        message +
+        "\n\nMerci de confirmer ma commande.";
+
+      if (confirm("Envoyer ma commande sur WhatsApp ?")) {
+        window.location.href =
+          "https://wa.me/971504895696?text=" +
+          encodeURIComponent(texte);
+      }
+    }
+  };
+})();
+</script>
