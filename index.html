@@ -412,3 +412,31 @@ authUI();db.channel('mvp-orders-live')
   };
 })();
 </script>
+<div style="position:fixed;top:10px;right:10px;
+z-index:9999;background:#172437;padding:6px;
+border-radius:10px;display:flex;gap:5px;">
+
+<button onclick="mvpLanguage('fr')"
+style="padding:8px;border:0;border-radius:6px;">
+🇫🇷 FR
+</button>
+
+<button onclick="mvpLanguage('en')"
+style="padding:8px;border:0;border-radius:6px;">
+🇬🇧 EN
+</button>
+
+</div>
+
+<script>
+function mvpLanguage(lang) {
+  localStorage.setItem('mvp_language', lang);
+  document.documentElement.lang = lang;
+  alert(lang === 'fr'
+    ? 'Français sélectionné'
+    : 'English selected');
+}
+
+document.documentElement.lang =
+  localStorage.getItem('mvp_language') || 'fr';
+</script>
