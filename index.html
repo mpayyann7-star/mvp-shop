@@ -570,3 +570,95 @@ document.documentElement.lang =
   );
 })();
 </script>
+
+<style>
+:root {
+  --primary: #064E3B;
+  --secondary: #047857;
+  --accent: #D4AF37;
+  --gold: #F4C76B;
+  --bg: #F0F7F4;
+  --text: #12372A;
+}
+
+body {
+  background: #F0F7F4 !important;
+  color: #12372A;
+}
+
+header, nav, .header, .navbar {
+  background: linear-gradient(
+    135deg, #022C22, #047857
+  ) !important;
+  color: white !important;
+  border-bottom: 2px solid #D4AF37;
+}
+
+header h1, .logo, .brand {
+  color: #F4C76B !important;
+}
+
+.hero, .banner {
+  background: linear-gradient(
+    120deg, #022C22, #065F46, #059669
+  ) !important;
+  color: white !important;
+  border: 1px solid #D4AF37;
+  border-radius: 20px;
+}
+
+.hero h1, .hero h2, .banner h2 {
+  color: #F4C76B !important;
+}
+
+button, .btn, .btn-primary {
+  background: linear-gradient(
+    135deg, #F4C76B, #D4AF37
+  ) !important;
+  color: #022C22 !important;
+  border: 1px solid #D4AF37;
+  border-radius: 12px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+button:hover, .btn:hover {
+  filter: brightness(1.08);
+}
+
+button.active, .category.active {
+  background: #064E3B !important;
+  color: #F4C76B !important;
+}
+
+.card, .product-card, .product {
+  background: white !important;
+  border: 1px solid #DCE8DF;
+  border-radius: 16px;
+  box-shadow: 0 5px 18px #064E3B12;
+}
+
+.price, .product-price {
+  color: #047857 !important;
+  font-weight: 800;
+}
+
+input, select, textarea {
+  border: 1px solid #A7C9B7;
+  border-radius: 10px;
+}
+
+input:focus, textarea:focus {
+  outline: 2px solid #D4AF37;
+}
+
+footer {
+  background: #022C22 !important;
+  color: #F4C76B !important;
+}
+
+a[href*="wa.me"] {
+  background: #25D366 !important;
+  color: white !important;
+}
+</style>
