@@ -226,7 +226,46 @@ async function showOrders() {
     if (admin) adminOrders.textContent = error.message;
     return;
   }
+if (admin) {
+  const total = data.reduce(
+    (s, o) => s + Number(o.total || 0), 0
+  );
 
+  const count = status =>
+    data.filter(o => o.status === status).length;
+
+  const stats = document.createElement('div');
+
+  stats.style.cssText =
+    'display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:20px 0;';
+
+  const values = [
+    ['Total commandes', money(total)],
+    ['Commandes', data.length],
+    ['En attente', count('En attente')],
+    ['En préparation', count('En préparation')],
+    ['Expédiées', count('Expédiée')],
+    ['Livrées', count('Livrée')]
+  ];
+
+  values.forEach(([label, value]) => {
+    const card = document.createElement('div');
+    card.style.cssText =
+      'background:#14263b;color:white;padding:18px;border-radius:12px;';
+
+    const name = document.createElement('p');
+    name.textContent = label;
+
+    const amount = document.createElement('h2');
+    amount.style.color = '#ffb52e';
+    amount.textContent = value;
+
+    card.append(name, amount);
+    stats.append(card);
+  });
+
+  adminOrders.append(stats);
+}
   for (const o of data) {
     const description =
       money(Number(o.total)) + ' — ' + o.status;
