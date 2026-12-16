@@ -440,3 +440,133 @@ function mvpLanguage(lang) {
 document.documentElement.lang =
   localStorage.getItem('mvp_language') || 'fr';
 </script>
+<script>
+(function () {
+  const translations = {
+    "Acheteur": "Buyer",
+    "Vendeur": "Seller",
+    "Mon compte": "My account",
+    "Panier": "Cart",
+    "Tout": "All",
+    "Mode": "Fashion",
+    "Beauté": "Beauty",
+    "Électronique": "Electronics",
+    "Maison": "Home",
+    "Sport": "Sports",
+    "Notre sélection": "Our selection",
+    "Ajouter au panier": "Add to cart",
+    "Mes commandes": "My orders",
+    "Rechercher un produit...": "Search for a product...",
+    "Le marché international en ligne": "The international online marketplace",
+    "BIENVENUE SUR MVP SHOP": "WELCOME TO MVP SHOP",
+    "Vos envies, à portée de clic.": "Everything you want, one click away.",
+    "Mode, beauté, technologie et bien plus.": "Fashion, beauty, technology and more.",
+    "Découvrir les produits": "Discover products",
+    "En attente": "Pending",
+    "En préparation": "Processing",
+    "Expédiée": "Shipped",
+    "Livrée": "Delivered",
+    "Paiement à la livraison": "Cash on delivery",
+    "Gestion des commandes": "Order management",
+    "Total commandes": "Total orders",
+    "Commandes": "Orders",
+    "Se connecter": "Sign in",
+    "Créer un compte": "Create an account",
+    "Déconnexion": "Sign out",
+    "Mot de passe": "Password",
+    "Téléphone": "Phone",
+    "Ville": "City",
+    "Adresse": "Address",
+    "Valider la commande": "Place order"
+  };
+
+  const reverse = Object.fromEntries(
+    Object.entries(translations).map(
+      ([fr,en]) => [en,fr]
+    )
+  );
+
+  function translate(value, lang) {
+    value = value.replace(
+      "Le marché camerounais en ligne",
+      "Le marché international en ligne"
+    ).replace(
+      "BIENVENUE AU CAMEROUN",
+      "BIENVENUE SUR MVP SHOP"
+    );
+
+    const dict = lang === "en"
+      ? translations : reverse;
+
+    const clean = value.trim();
+
+    if (dict[clean]) {
+      return value.replace(clean, dict[clean]);
+    }
+
+    if (lang === "en") {
+      return value.replace(/Panier(?=\s*\()/g,"Cart");
+    }
+
+    return value.replace(/Cart(?=\s*\()/g,"Panier");
+  }
+
+  function applyLanguage() {
+    const lang =
+      localStorage.getItem("mvp_language") || "fr";
+
+    document.documentElement.lang = lang;
+
+    document.querySelectorAll(
+      "button,h1,h2,h3,h4,p,label,span,small,a,option"
+    ).forEach(el => {
+      if (el.tagName === "OPTION" &&
+          !el.hasAttribute("value")) return;
+
+      Array.from(el.childNodes).forEach(node => {
+        if (node.nodeType === 3) {
+          const next = translate(node.nodeValue,lang);
+          if (next !== node.nodeValue) {
+            node.nodeValue = next;
+          }
+        }
+      });
+    });
+
+    document.querySelectorAll("[placeholder]")
+      .forEach(el => {
+        const old = el.getAttribute("placeholder");
+        const next = translate(old,lang);
+        if (old !== next) {
+          el.setAttribute("placeholder",next);
+        }
+      });
+  }
+
+  window.mvpLanguage = function(lang) {
+    localStorage.setItem("mvp_language",lang);
+    applyLanguage();
+  };
+
+  const fr = document.querySelector(
+    'button[onclick="mvpLanguage(\'fr\')"]'
+  );
+
+  if (fr) {
+    const bar = fr.parentElement;
+    bar.style.position = "relative";
+    bar.style.top = "auto";
+    bar.style.right = "auto";
+    bar.style.justifyContent = "flex-end";
+    bar.style.zIndex = "auto";
+    document.body.prepend(bar);
+  }
+
+  applyLanguage();
+
+  new MutationObserver(applyLanguage).observe(
+    document.body,
+    {childList:true,subtree:true}
+  );
+})();
+</script>
