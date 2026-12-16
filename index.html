@@ -317,6 +317,25 @@ authUI = function() {
 
 document.querySelector('.notice').textContent =
   'MVP SHOP 5.0 — Commandes en ligne. Paiements à confirmer.';
-authUI();
+authUI();db.channel('mvp-orders-live')
+.on('postgres_changes', {
+  event: '*',
+  schema: 'public',
+  table: 'orders'
+}, async (payload) => {
+  if (!user) return;
+
+  if (payload.eventType === 'INSERT' && isAdmin()) {
+    alert('MVP SHOP : Nouvelle commande reçue !');
+  }
+
+  if (payload.eventType === 'UPDATE' &&
+      payload.new.buyer_id === user.id) {
+    alert('Votre commande : ' + payload.new.status);
+  }
+
+  await showOrders();
+})
+.subscribe();
 })();
 </script>
