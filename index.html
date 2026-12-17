@@ -6,7 +6,19 @@
 <meta name="theme-color" content="#022C22">
 <title>MVP MARKET</title>
 <link rel="icon" type="image/png" href="9AF6DD14-81F9-4DCD-BBF1-B599AC448D48.png">
-<link rel="apple-touch-icon" href="9AF6DD14-81F9-4DCD-BBF1-B599AC448D48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<!-- Phase 7 — application web installable -->
+<link rel="manifest" href="./manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="MVP MARKET">
+<style>
+.pwa-control{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:12px}
+.pwa-control button{min-height:44px}
+.pwa-control p{margin:0;color:white;line-height:1.5;font-size:14px;max-width:620px}
+@media(display-mode:standalone){.pwa-control{display:none!important}}
+</style>
+
 <style>
 :root{--dark:#022c22;--green:#047857;--gold:#d4af37;--lightgold:#f4c76b;--paper:#f0f7f4;--ink:#12372a;--muted:#557366}
 *{box-sizing:border-box}
@@ -164,6 +176,10 @@ footer{background:var(--dark);color:var(--lightgold);padding:24px 24px 86px;text
 <div class="line">
 <div class="brand"><img src="9AF6DD14-81F9-4DCD-BBF1-B599AC448D48.png" alt="Logo MVP MARKET"><div><h1>MVP MARKET</h1><small data-t="slogan">Achetez local, vendez partout.</small></div></div>
 <button id="cartBtn" type="button">Panier (0)</button>
+</div>
+<div class="pwa-control" id="pwaControl" hidden>
+<button type="button" id="pwaInstall" aria-controls="pwaHelp" aria-expanded="false">Installer l’application</button>
+<p id="pwaHelp" role="status" hidden></p>
 </div>
 <input id="search" data-ph="search" placeholder="Rechercher un produit…" type="search" aria-label="Search / Rechercher">
 </div>
@@ -940,6 +956,64 @@ if(db){
  }).subscribe();
 }
 refreshProducts();refreshDeliveryZones();
+</script>
+<script>
+/* Phase 7 — installation uniquement. Le code métier de la phase 6 reste intact. */
+(() => {
+  const panel = document.getElementById('pwaControl');
+  const button = document.getElementById('pwaInstall');
+  const help = document.getElementById('pwaHelp');
+  const mode = window.matchMedia('(display-mode: standalone)');
+  const standalone = () => mode.matches || navigator.standalone === true;
+  const english = () => document.documentElement.lang === 'en';
+  let deferredPrompt = null;
+  let installed = false;
+  function show() {
+    panel.hidden = installed || standalone();
+    button.textContent = english() ? 'Install app' : 'Installer l’application';
+  }
+  function message(fr, en) {
+    help.textContent = english() ? en : fr;
+    help.hidden = false;
+    button.setAttribute('aria-expanded', 'true');
+  }
+  function manual() {
+    message('Sur iPhone : dans Safari, touchez Partager, puis « Sur l’écran d’accueil » et Ajouter. Sur Android : dans Chrome, ouvrez le menu ⋮ et choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».',
+    'On iPhone: in Safari, tap Share, then Add to Home Screen and Add. On Android: open the Chrome menu ⋮ and choose Install app or Add to Home screen.');
+  }
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    deferredPrompt = event;
+    show();
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredPrompt = null;
+    installed = true;
+    show();
+  });
+  mode.addEventListener?.('change', show);
+  new MutationObserver(() => {
+    show();
+    if (!help.hidden) manual();
+  }).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
+  button.addEventListener('click', async () => {
+    if (!deferredPrompt) { manual(); return; }
+    const prompt = deferredPrompt;
+    deferredPrompt = null;
+    try {
+      await prompt.prompt();
+      const choice = await prompt.userChoice;
+      if (choice.outcome === 'accepted') { help.hidden = true; button.setAttribute('aria-expanded', 'false'); }
+      else manual();
+    } catch { manual(); }
+  });
+  show();
+  if ('serviceWorker' in navigator && window.isSecureContext) {
+    const register = () => navigator.serviceWorker.register('./sw.js', {scope:'./'}).catch(error => console.warn('MVP MARKET : service worker indisponible', error));
+    if (document.readyState === 'complete') register();
+    else window.addEventListener('load', register, {once:true});
+  }
+})();
 </script>
 </body>
 </html>
