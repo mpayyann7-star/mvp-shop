@@ -1,0 +1,93 @@
+name: Phase 8 - iOS compilation (sans publication)
+on:
+  push:
+    branches: [phase8-ios]
+    paths:
+      - '.github/workflows/phase8-ios.yml'
+      - 'index.html'
+      - '*.png'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: phase8-ios-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  simulator:
+    if: github.ref == 'refs/heads/phase8-ios'
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Select Xcode 26
+        shell: bash
+        run: |
+          set -euo pipefail
+          XCODE="$(python3 - <<'PY'
+          import glob, re
+          paths = glob.glob('/Applications/Xcode_26*.app')
+          paths = [p for p in paths if re.fullmatch(r'/Applications/Xcode_26(?:\.\d+)*\.app', p)]
+          assert paths, 'Xcode 26 absent'
+          print(max(paths, key=lambda p: tuple(map(int, re.findall(r'\d+', p)))))
+          PY
+          )"
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+          xcrun --sdk iphonesimulator --show-sdk-version
+      - name: Prepare the Phase 8 source files
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          files = json.loads(r'''{"ios-build/capacitor.config.json": "{\n  \"appId\": \"com.mvpmarket.shop\",\n  \"appName\": \"MVP MARKET\",\n  \"webDir\": \"www\"\n}\n", "ios-build/package.json": "{\n  \"name\": \"mvp-market-ios\",\n  \"version\": \"1.0.0\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"engines\": {\"node\": \">=22\"},\n  \"scripts\": {\n    \"build\": \"node scripts/build.mjs\",\n    \"test\": \"node scripts/test.mjs\",\n    \"ios:init\": \"npm run build && cap add ios && cap sync ios\",\n    \"ios:sync\": \"npm run build && cap sync ios\",\n    \"ios:open\": \"cap open ios\"\n  },\n  \"dependencies\": {\n    \"@capacitor/core\": \"^8.0.0\",\n    \"@capacitor/ios\": \"^8.0.0\",\n    \"@capacitor/share\": \"^8.0.0\",\n    \"@capacitor/network\": \"^8.0.0\",\n    \"@capacitor/browser\": \"^8.0.0\",\n    \"@supabase/supabase-js\": \"^2.0.0\"\n  },\n  \"devDependencies\": {\n    \"@capacitor/cli\": \"^8.0.0\",\n    \"esbuild\": \"^0.25.0\"\n  }\n}\n", "ios-build/scripts/transform.mjs": "function change(html, before, after) {\n  if (!html.includes(before)) throw new Error('Rep\u00e8re source introuvable : '+before.slice(0,100));\n  return html.replace(before,after);\n}\nexport function transform(html) {\n  html = change(html,'<link rel=\"manifest\" href=\"./manifest.json\">','');\n  html = change(html,'<script src=\"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2\"></script>','<script src=\"./supabase.js\"></script>');\n  html = change(html,'emailRedirectTo:location.origin+location.pathname',\"emailRedirectTo:'https://mvp-market.github.io/mvp-market/'\");\n  html = change(html,'<div class=\"pwa-control\" id=\"pwaControl\" hidden>','<div class=\"pwa-control\" id=\"pwaControl\" hidden>');\n  const start = html.indexOf('<script>\\n/* Phase 7 \u2014 installation uniquement.');\n  if (start < 0) throw new Error('Bloc PWA introuvable');\n  const end = html.indexOf('</script>', start);\n  if (end < 0) throw new Error('Fin du bloc PWA introuvable');\n  html = html.slice(0,start)+'<script src=\"./native.js\"></script>'+html.slice(end+9);\n  html = change(html,'<input id=\"search\"','<div class=\"line\" style=\"margin-top:12px\"><button type=\"button\" id=\"nativeShare\">Partager la boutique</button><button type=\"button\" id=\"nativeRefresh\">Actualiser</button></div><p id=\"nativeStatus\" role=\"status\" hidden></p>\\n<input id=\"search\"');\n  return html;\n}\n", "ios-build/scripts/supabase.mjs": "import { createClient } from '@supabase/supabase-js';\nwindow.supabase = { createClient };\n", "ios-build/scripts/native.mjs": "import { Capacitor } from '@capacitor/core';\nimport { Share } from '@capacitor/share';\nimport { Network } from '@capacitor/network';\nimport { Browser } from '@capacitor/browser';\nconst $ = id => document.getElementById(id);\nconst en = () => document.documentElement.lang === 'en';\nconst tr = (fr,english) => en()?english:fr;\nconst status = $('nativeStatus');\nlet offline = false;\nlet temporary = '';\nfunction render() {\n  $('nativeShare').textContent=tr('Partager la boutique','Share the shop');\n  $('nativeRefresh').textContent=tr('Actualiser','Refresh');\n  status.textContent=offline?tr('Hors connexion \u2014 reconnectez-vous pour commander.','Offline \u2014 reconnect to order.'):temporary;\n  status.hidden=!status.textContent;\n}\nfunction notice(message){temporary=message;render();}\nnew MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});\n$('nativeShare').addEventListener('click',async()=>{\n  try {\n    await Share.share({title:'MVP MARKET',url:'https://mvp-market.github.io/mvp-market/',dialogTitle:tr('Partager MVP MARKET','Share MVP MARKET')});\n  } catch {notice(tr('Partage indisponible.','Sharing unavailable.'));}\n});\n$('nativeRefresh').addEventListener('click',async()=>{\n  if(offline)return;\n  if(typeof busy!=='undefined' && busy)return;\n  if(typeof refreshProducts==='function' && typeof refreshDeliveryZones==='function'){\n    try{await Promise.all([refreshProducts(),refreshDeliveryZones()]);notice('');}\n    catch{notice(tr('Actualisation impossible.','Refresh failed.'));}\n  }\n});\nfunction updateNetwork(connected){offline=!connected;render();}\nNetwork.getStatus().then(s=>updateNetwork(s.connected)).catch(()=>updateNetwork(navigator.onLine));\nNetwork.addListener('networkStatusChange',s=>updateNetwork(s.connected)).catch(()=>{});\nwindow.addEventListener('online',()=>updateNetwork(true));\nwindow.addEventListener('offline',()=>updateNetwork(false));\nif(Capacitor.isNativePlatform()) document.addEventListener('click',async e=>{\n  const a=e.target.closest('a[href]');\n  if(!a || !a.href.startsWith('https://wa.me/'))return;\n  e.preventDefault();\n  try{await Browser.open({url:a.href});}catch{notice(tr('Impossible d\u2019ouvrir WhatsApp.','Could not open WhatsApp.'));}\n});\nrender();\n", "ios-build/scripts/build.mjs": "import { readFile, writeFile, mkdir, readdir, copyFile } from 'node:fs/promises';\nimport { build } from 'esbuild';\nimport { transform } from './transform.mjs';\nawait mkdir('www', {recursive:true});\nfor (const name of await readdir('source')) {\n  if (name.endsWith('.png')) await copyFile('source/'+name,'www/'+name);\n}\nconst source = await readFile('source/index.html','utf8');\nawait writeFile('www/index.html', transform(source));\nawait build({entryPoints:['scripts/supabase.mjs'],bundle:true,format:'iife',platform:'browser',outfile:'www/supabase.js',minify:true});\nawait build({entryPoints:['scripts/native.mjs'],bundle:true,format:'iife',platform:'browser',outfile:'www/native.js',minify:true});\nconsole.log('Version iOS g\u00e9n\u00e9r\u00e9e dans www/');\n", "ios-build/scripts/test.mjs": "import assert from 'node:assert/strict';\nimport {readFile} from 'node:fs/promises';\nimport {createHash} from 'node:crypto';\nimport {transform} from './transform.mjs';\nconst source=await readFile('source/index.html','utf8');\nconst hash=createHash('sha1').update('blob '+Buffer.byteLength(source)+'\\0').update(source).digest('hex');\nassert.equal(hash,'545c135d93d784844622f6f0b571f57bdc4a07b5');\nconst app=transform(source);\nassert.ok(app.includes('src=\"./supabase.js\"'));\nassert.ok(app.includes('src=\"./native.js\"'));\nassert.ok(!app.includes('navigator.serviceWorker.register'));\nassert.ok(!app.includes('cdn.jsdelivr.net'));\nfor(const marker of ['create_order_with_delivery','Paiement \u00e0 la livraison','signInAnonymously','signInWithPassword','Product-image','9AF6DD14-81F9-4DCD-BBF1-B599AC448D48.png','p_expected_subtotal','p_expected_fee']) {\n  assert.ok(app.includes(marker),marker);\n}\nconst business=s=> s.match(/<script>\\n'use strict';([\\s\\S]*?)<\\/script>/)[1];\nassert.equal(business(app),business(source).replace('emailRedirectTo:location.origin+location.pathname',\"emailRedirectTo:'https://mvp-market.github.io/mvp-market/'\"));\nconsole.log('OK : source GitHub exacte, logique m\u00e9tier identique hors URL de confirmation e-mail, adaptations iOS pr\u00e9sentes.');\n"}''')
+          for name, content in files.items():
+              path = Path(name)
+              path.parent.mkdir(parents=True, exist_ok=True)
+              path.write_text(content, encoding='utf-8')
+          PY
+      - name: Copy existing web assets without changing the site
+        working-directory: ios-build
+        run: |
+          mkdir -p source
+          cp ../index.html ../9AF6DD14-81F9-4DCD-BBF1-B599AC448D48.png ../apple-touch-icon.png ../icon-192.png ../icon-512.png source/
+      - name: Install dependencies and run source regression tests
+        working-directory: ios-build
+        run: |
+          npm install --no-audit --no-fund
+          npm test
+          npm run build
+      - name: Generate the iOS project with Swift Package Manager
+        working-directory: ios-build
+        run: |
+          npx cap add ios --packagemanager SPM
+          npx cap sync ios
+      - name: Prepare app icon for simulator
+        working-directory: ios-build
+        run: |
+          ICON_DIR=ios/App/App/Assets.xcassets/AppIcon.appiconset
+          test -d "$ICON_DIR"
+          sips -s format jpeg -s formatOptions best source/icon-512.png --out "$RUNNER_TEMP/mvp-icon.jpg" >/dev/null
+          sips -z 1024 1024 -s format png "$RUNNER_TEMP/mvp-icon.jpg" --out "$ICON_DIR/AppIcon.png" >/dev/null
+          printf '%s\n' '{"images":[{"filename":"AppIcon.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}' > "$ICON_DIR/Contents.json"
+      - name: Compile for iOS Simulator (unsigned)
+        working-directory: ios-build
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/mvp-build" CODE_SIGNING_ALLOWED=NO build
+          test -d "$RUNNER_TEMP/mvp-build/Build/Products/Debug-iphonesimulator/App.app"
+      - name: Package simulator only
+        working-directory: ios-build
+        run: |
+          mkdir -p "$RUNNER_TEMP/mvp-artifact"
+          ditto -c -k --keepParent "$RUNNER_TEMP/mvp-build/Build/Products/Debug-iphonesimulator/App.app" "$RUNNER_TEMP/mvp-artifact/MVP-MARKET-simulator.zip"
+          cp package-lock.json "$RUNNER_TEMP/mvp-artifact/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MVP-MARKET-iOS-simulator-unsigned
+          path: ${{ runner.temp }}/mvp-artifact/
+          retention-days: 7
+          if-no-files-found: error
