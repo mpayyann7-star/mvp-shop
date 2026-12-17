@@ -182,7 +182,7 @@ footer{background:var(--dark);color:var(--lightgold);padding:24px 24px 86px;text
 <button id="discover" data-t="discover">Découvrir les produits</button>
 </section>
 <main>
-<p id="catalogNotice" class="notice" data-t="notice">Commandes en ligne. Frais de livraison et paiement à confirmer.</p>
+<p id="catalogNotice" class="notice" data-t="notice">Commandez en ligne et payez uniquement à la livraison.</p>
 <h2 id="heading">Notre sélection</h2>
 <p id="catalogStatus" class="status" role="status" hidden></p>
 <div id="catalog" class="grid"></div>
@@ -197,8 +197,8 @@ footer{background:var(--dark);color:var(--lightgold);padding:24px 24px 86px;text
  <div class="amount-line"><span data-t="deliveryFee">Frais de livraison</span><strong id="quoteFee"></strong></div>
  <div class="amount-line amount-final"><span data-t="customerTotal">Total à payer</span><strong id="quoteTotal"></strong></div>
 </div>
-<label><span data-t="payment">Mode de paiement</span><select id="payment"></select></label>
-<p class="muted" data-t="paymentNote">Aucun paiement en ligne. Frais de livraison à confirmer.</p>
+<label><span data-t="payment">Mode de paiement</span><select id="payment" aria-describedby="paymentHelp"><option value="Paiement à la livraison">Paiement à la livraison</option></select></label>
+<p id="paymentHelp" class="notice" data-t="paymentNote">Payez à la livraison, en espèces ou par Mobile Money auprès de MVP MARKET. Aucun paiement à l’avance.</p>
 <button id="checkout" data-t="checkout">Passer commande</button>
 <form id="delivery" hidden>
 <h3 data-t="delivery">Informations de livraison</h3>
@@ -294,14 +294,14 @@ footer{background:var(--dark);color:var(--lightgold);padding:24px 24px 86px;text
   <div class="shop-actions"><button id="saveZone" type="submit" data-t="saveZone">Enregistrer</button><button id="cancelZone" type="button" class="secondary" data-t="cancelEdit" hidden>Annuler</button></div>
  </form>
 </div>
-<h3 data-t="manageOrders">Gestion des commandes</h3><div id="adminOrders"></div>
+<h3 data-t="manageOrders">Gestion des commandes</h3><p class="notice" data-t="codAdminNote">Confirmez l’encaissement auprès du livreur avant de marquer une commande payée à la livraison comme livrée. Les commissions sont prévisionnelles et les reversements restent manuels.</p><div id="adminOrders"></div>
 </section>
 <section class="panel" id="history" hidden>
 <h2 data-t="myOrders">Mes commandes</h2>
 <p id="historyCountry" class="muted"></p><div id="orders"></div>
 </section>
 </main>
-<footer><strong>MVP MARKET</strong><p id="footerPayment"></p><p data-t="paymentNote">Aucun paiement en ligne. Frais de livraison à confirmer.</p></footer>
+<footer><strong>MVP MARKET</strong><p id="footerPayment"></p><p data-t="paymentNote">Payez à la livraison, en espèces ou par Mobile Money auprès de MVP MARKET. Aucun paiement à l’avance.</p></footer>
 <a class="whatsapp" id="whatsapp" href="https://wa.me/971504895696" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -315,9 +315,9 @@ const copy = {
  country:['Pays','Country'],slogan:['Achetez local, vendez partout.','Shop locally, sell globally.'],
  buyer:['Acheteur','Buyer'],account:['Mon compte','My account'],seller:['Vendeur','Seller'],admin:['Administration','Administration'],
  hero:['Vos envies, sans frontières.','Your desires, without borders.'],heroDesc:['Mode, beauté, technologie et bien plus.','Fashion, beauty, technology and more.'],
- discover:['Découvrir les produits','Discover products'],notice:['Commandes en ligne. Choisissez votre ville pour calculer la livraison.','Online orders. Choose your city to calculate delivery.'],
+ discover:['Découvrir les produits','Discover products'],notice:['Commandez en ligne et payez uniquement à la livraison. Choisissez votre ville pour calculer les frais.','Order online and pay only on delivery. Choose your city to calculate fees.'],
  search:['Rechercher un produit…','Search for a product…'],selection:['Notre sélection','Our selection'],cart:['Panier','Cart'],myCart:['Mon panier','My cart'],
- payment:['Mode de paiement','Payment method'],paymentNote:['Aucun paiement en ligne. Les frais de livraison sont calculés avant confirmation.','No online payment. Delivery fees are calculated before confirmation.'],
+ payment:['Mode de paiement','Payment method'],paymentNote:['Payez à la livraison, en espèces ou par Mobile Money auprès de MVP MARKET. Aucun paiement à l’avance. Les frais de livraison sont calculés avant confirmation.','Pay on delivery, in cash or via Mobile Money to MVP MARKET. No advance payments. Delivery fees are calculated before confirmation.'],codAdminNote:['Confirmez l’encaissement auprès du livreur avant de marquer une commande payée à la livraison comme livrée. Les commissions sont prévisionnelles et les reversements restent manuels.','Confirm collection with the courier before marking a cash-on-delivery order as delivered. Commission figures are projections and payouts remain manual.'],codConfirm:['Confirmez-vous que la commande a été livrée et que le montant total a bien été encaissé ?','Do you confirm that the order was delivered and the full amount was collected?'],codSaved:['Aucun paiement à effectuer maintenant. Vous paierez à la livraison.','No payment is due now. You will pay on delivery.'],
  checkout:['Passer commande','Place order'],delivery:['Informations de livraison','Delivery information'],fullName:['Nom complet','Full name'],
  city:['Ville','City'],address:['Quartier et adresse','Area and address'],confirmOrder:['Confirmer la commande','Confirm order'],sendOrder:['Envoyer la référence sur WhatsApp','Send reference on WhatsApp'],
  email:['Email','Email'],password:['Mot de passe (6 caractères minimum)','Password (minimum 6 characters)'],signIn:['Connexion','Sign in'],signUp:['Créer un compte','Create an account'],signOut:['Déconnexion','Sign out'],
@@ -358,7 +358,7 @@ const copy = {
  lost:['Produit indisponible','Unavailable product'],loadFail:['Impossible de charger les données. Réessayez.','Could not load data. Try again.'],retry:['Réessayer','Try again'],
 };
 const marketData = {
- CM:{name:['Cameroun','Cameroon'],flag:'🇨🇲',currency:'FCFA',phone:'+237',pay:['Orange Money','MTN MoMo','Paiement à la livraison']},
+ CM:{name:['Cameroun','Cameroon'],flag:'🇨🇲',currency:'FCFA',phone:'+237',pay:['Paiement à la livraison']},
  AE:{name:['Émirats arabes unis','United Arab Emirates'],flag:'🇦🇪',currency:'AED',phone:'+971',pay:['Paiement à la livraison']}
 };
 const cats = ['Tout','Mode','Beauté','Électronique','Maison','Sport'];
@@ -527,7 +527,7 @@ function renderOrders(){
  const currentRows=orderRows.filter(o=>o.country_code===country);
  const own=currentRows.filter(o=>o.buyer_id===user.id);
  if(!own.length)personal.append(node('p',t('noOrders')));
- for(const o of own){const row=node('div',undefined,'item');const detail=node('div');detail.append(node('strong',statusName(o.status)),...orderAmountRows(o),node('p',o.city||''),node('small',String(o.id),'muted'));row.append(detail);personal.append(row);}
+ for(const o of own){const row=node('div',undefined,'item');const detail=node('div');detail.append(node('strong',statusName(o.status)),...orderAmountRows(o),node('p',o.city||''),node('p',payName(o.payment_method)),node('small',String(o.id),'muted'));row.append(detail);personal.append(row);}
  if(!isAdmin())return;
  const stats=node('div',undefined,'stats');
  const recorded=currentRows.filter(o=>o.delivery_fee!==null&&o.delivery_fee!==undefined);
@@ -543,7 +543,9 @@ function renderOrders(){
   card.append(detail);
   const index=statuses.indexOf(o.status),next=index>=0?statuses[index+1]:null;
   if(next)card.append(btn(statusName(next),async()=>{
-   if(!isAdmin()||busy)return;setBusy(true);
+   if(!isAdmin()||busy)return;
+   if(next==='Livrée'&&o.payment_method==='Paiement à la livraison'&&!confirm(t('codConfirm')))return;
+   setBusy(true);
    try{const{error}=await db.from('orders').update({status:next}).eq('id',o.id).eq('country_code',o.country_code).eq('status',o.status).select('id').single();if(error)throw error;await refreshOrders();}catch(e){alert(errorMessage(e));}finally{setBusy(false);}
   }));
   admin.append(card);
@@ -637,7 +639,7 @@ $('delivery').onsubmit=async e=>{
  const items=Object.fromEntries(validLines().map(p=>[p.id,basket[p.id]]));
  if(!Object.keys(items).length)return alert(t('emptyCart'));
  if(validLines().some(p=>basket[p.id]>Number(p.stock)))return alert(t('stockError'));
- const f=new FormData(e.target),payment=$('payment').value,code=country;
+ const f=new FormData(e.target),payment='Paiement à la livraison',code=country;
  if(!marketData[code].pay.includes(payment))return alert(t('invalid'));
  setBusy(true);message('checkoutStatus',t('submitting'));
  try{
@@ -646,7 +648,7 @@ $('delivery').onsubmit=async e=>{
   const {data,error}=await db.rpc('create_order_with_delivery',{p_name:f.get('name').trim(),p_phone:f.get('phone').trim(),p_zone_id:quote.zone.id,p_address:f.get('address').trim(),p_items:items,p_payment:payment,p_expected_subtotal:quote.subtotal,p_expected_fee:quote.fee});
   if(error)throw error;
   basket=Object.create(null);storeBasket();renderCart();$('delivery').reset();$('delivery').hidden=true;
-  const confirmation=t('orderSaved')+data+' · '+t('customerTotal')+' : '+money(quote.total,code);
+  const confirmation=t('orderSaved')+data+' · '+t('customerTotal')+' : '+money(quote.total,code)+' — '+t('codSaved');
   message('checkoutStatus',confirmation);
   $('orderWhatsApp').href='https://wa.me/971504895696?text='+encodeURIComponent('MVP MARKET — '+marketName(code)+'\n'+confirmation+'\n'+t('orderMessage'));
   $('orderWhatsApp').hidden=false;
