@@ -1,0 +1,943 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#022C22">
+<title>MVP MARKET</title>
+<link rel="icon" type="image/png" href="9AF6DD14-81F9-4DCD-BBF1-B599AC448D48.png">
+<link rel="apple-touch-icon" href="9AF6DD14-81F9-4DCD-BBF1-B599AC448D48.png">
+<style>
+:root{--dark:#022c22;--green:#047857;--gold:#d4af37;--lightgold:#f4c76b;--paper:#f0f7f4;--ink:#12372a;--muted:#557366}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px system-ui,sans-serif}
+button,input,select,textarea{font:inherit;border-radius:10px;padding:11px;border:1px solid #a7c9b7;min-width:0}
+button{background:linear-gradient(135deg,var(--lightgold),var(--gold));color:var(--dark);border:1px solid var(--gold);font-weight:700;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #e3ad32;outline-offset:2px}
+input,select,textarea{background:white;color:var(--ink);width:100%}
+header{background:linear-gradient(135deg,var(--dark),var(--green));color:white;padding:16px;border-bottom:2px solid var(--gold)}
+.header-wrap{max-width:1200px;margin:auto}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.market{display:flex;gap:8px;align-items:center;flex:1;min-width:185px}
+.market select{max-width:280px}
+.language{display:flex;gap:5px}
+.language button{padding:8px 12px}
+.line{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center;flex:1;min-width:180px}
+.brand img{width:82px;height:82px;object-fit:contain;border:2px solid var(--gold);border-radius:50%;box-shadow:0 4px 15px #0003}
+h1{margin:0;color:var(--lightgold);font-size:clamp(22px,4vw,30px);letter-spacing:.5px}
+.brand small{display:block;margin-top:4px}
+#search{margin-top:14px}
+#roles{display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:1200px;margin:auto;padding:12px 16px}
+#roles button:not(.active){background:white;border-color:#c6d9cf}
+button.active{background:#064e3b;color:var(--lightgold);border-color:var(--gold)}
+nav{display:flex;gap:8px;overflow:auto;padding:12px 16px;background:var(--dark)}
+nav button{white-space:nowrap}
+.hero{max-width:1200px;margin:16px auto 0;background:linear-gradient(125deg,var(--dark),#065f46,var(--green));color:white;padding:30px 24px;border:1px solid var(--gold);border-radius:20px;box-shadow:0 8px 24px #064e3b25}
+.hero h2{font-size:clamp(25px,5vw,44px);margin:10px 0}
+.hero small{color:var(--lightgold);font-weight:700}
+.hero p{max-width:600px}
+main{max-width:1200px;margin:auto;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.product{background:white;border:1px solid #dce8df;border-radius:16px;overflow:hidden;box-shadow:0 5px 18px #064e3b12;display:flex;flex-direction:column;min-width:0}
+.photo{width:100%;aspect-ratio:1.1;object-fit:cover;background:#e9edf1;display:grid;place-items:center;font-size:40px}
+.info{padding:12px;flex:1;display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}
+.info h3{margin:0}.info button{margin-top:auto}
+.price{font-size:19px;color:var(--green);font-weight:800}
+.muted{color:var(--muted);font-size:13px}
+.panel{background:white;padding:20px;border-radius:14px;margin:20px 0;border:1px solid #dce8df}
+form{display:grid;gap:10px;margin:12px 0}
+form label{display:grid;gap:6px}
+textarea{resize:vertical;min-height:80px}
+.item{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid #dce8df;padding:12px 0;overflow-wrap:anywhere}
+.item p{margin:4px 0}
+.item .buttons{display:flex;gap:6px;flex-wrap:wrap}
+.notice{background:#fff3cf;padding:12px;border-radius:10px;line-height:1.5}
+.status{min-height:20px;overflow-wrap:anywhere}
+.error{color:#a51d29}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:18px 0}
+.stat{background:var(--dark);color:white;padding:16px;border-radius:12px;overflow-wrap:anywhere}
+.stat strong{display:block;font-size:20px;color:var(--lightgold);margin-top:5px}
+footer{background:var(--dark);color:var(--lightgold);padding:24px 24px 86px;text-align:center}
+.whatsapp{position:fixed;bottom:18px;right:18px;background:#168746;color:white;padding:14px 20px;border-radius:28px;font-weight:bold;text-decoration:none;z-index:3;box-shadow:0 4px 12px #0003}
+#preview{width:150px;max-height:180px;object-fit:contain;border-radius:10px}
+@media(max-width:1240px){.hero{margin:16px 16px 0}}
+@media(max-width:390px){.brand img{width:58px;height:58px}.panel{padding:14px}.grid{gap:9px}.info{padding:10px}header{padding:12px}}
+
+.shop-head{display:flex;align-items:center;gap:12px;margin:16px 0}
+.shop-logo{width:58px;height:58px;object-fit:cover;border-radius:12px;border:1px solid #dce8df}
+.shop-head h3{margin:0 0 4px}
+.shop-state{display:inline-flex;align-items:center;border-radius:999px;padding:5px 10px;font-size:13px;font-weight:700;background:#fff3cf;color:#755200}
+.shop-state.approved{background:#e1f3e8;color:#064e3b}
+.shop-state.rejected,.shop-state.suspended{background:#fee8e8;color:#912626}
+.shop-box{border:1px solid #dce8df;border-radius:14px;padding:16px;margin:16px 0}
+.shop-box h3{margin-top:0}
+.shop-actions{display:flex;gap:8px;flex-wrap:wrap}
+.shop-actions button{font-size:13px;padding:8px 12px}
+.shop-stat-note{font-size:13px;color:var(--muted);line-height:1.5}
+.section-rule{height:1px;border:0;background:#dce8df;margin:24px 0}
+.shop-row{display:block;padding:14px 0;border-bottom:1px solid #dce8df;overflow-wrap:anywhere}
+.shop-row p{margin:6px 0}
+.shop-row:last-child{border-bottom:0}
+.shop-actions .secondary{background:white;border:1px solid #a7c9b7;color:var(--ink)}
+
+.checkout-summary{border:1px solid #dce8df;border-radius:12px;padding:14px;margin:12px 0;background:#f0f7f4}
+.checkout-summary .amount-line{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:7px 0}
+.checkout-summary .amount-final{border-top:1px solid #c6d9cf;padding-top:12px;margin-top:12px;font-size:20px;color:var(--green)}
+.checkout-summary .amount-final strong{overflow-wrap:anywhere}
+.zone-row{padding:12px 0;border-bottom:1px solid #dce8df;overflow-wrap:anywhere}
+.zone-row:last-child{border-bottom:0}
+.zone-row p{margin:5px 0}
+.zone-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.zone-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.zone-check{display:flex!important;align-items:center;gap:8px}
+.zone-check input{width:auto}
+
+/* Phase 5 — optimisation mobile (aucune modification du backend) */
+@media (max-width: 600px) {
+  header { padding: 14px 12px; }
+  .controls { gap: 10px; align-items: center; }
+  .market { min-width: 0; flex: 1 1 180px; }
+  .market select { max-width: 100%; flex: 1; }
+  .language { flex-shrink: 0; }
+  .line { gap: 10px; }
+  .brand { min-width: 0; flex: 1 1 185px; gap: 9px; }
+  .brand img { flex: 0 0 auto; width: 65px; height: 65px; }
+  .brand > div { min-width: 0; overflow-wrap: anywhere; }
+  #cartBtn { flex: 0 0 auto; min-height: 44px; white-space: nowrap; }
+  #roles { flex-wrap: wrap; padding: 10px 12px; }
+  #roles button { min-height: 44px; white-space: normal; overflow-wrap: anywhere; }
+  nav {
+    max-width: 100%;
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 12px;
+    scroll-padding-inline: 12px;
+    -webkit-overflow-scrolling: touch;
+  }
+  nav button {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: max-content;
+    min-height: 44px;
+    white-space: nowrap;
+    padding: 11px 16px;
+    font-size: 14px;
+  }
+  input, select, textarea { font-size: 16px; }
+  .hero { margin: 12px 12px 0; padding: 24px 18px; }
+  main { padding: 12px; min-width: 0; }
+  .grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  .product, .info, .panel, .shop-box { min-width: 0; }
+  .panel, .shop-box { padding: 14px; overflow-wrap: anywhere; }
+  .info button, .shop-actions button { min-height: 44px; white-space: normal; overflow-wrap: anywhere; }
+  .zone-form-grid { grid-template-columns: 1fr; }
+  footer { padding: 24px 16px; overflow-wrap: anywhere; }
+  .whatsapp {
+    position: static;
+    display: table;
+    max-width: calc(100% - 24px);
+    margin: 12px auto calc(16px + env(safe-area-inset-bottom, 0px));
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 340px) {
+  .grid { grid-template-columns: minmax(0,1fr); }
+  .brand img { width: 58px; height: 58px; }
+}
+</style>
+</head>
+<body>
+<header>
+<div class="header-wrap">
+<div class="controls">
+<label class="market"><span data-t="country">Pays</span>
+<select id="market" aria-label="Pays / Country"><option value="CM">🇨🇲 Cameroun · FCFA</option><option value="AE">🇦🇪 Émirats arabes unis · AED</option></select>
+</label>
+<div class="language"><button id="fr" type="button">FR</button><button id="en" type="button">EN</button></div>
+</div>
+<div class="line">
+<div class="brand"><img src="9AF6DD14-81F9-4DCD-BBF1-B599AC448D48.png" alt="Logo MVP MARKET"><div><h1>MVP MARKET</h1><small data-t="slogan">Achetez local, vendez partout.</small></div></div>
+<button id="cartBtn" type="button">Panier (0)</button>
+</div>
+<input id="search" data-ph="search" placeholder="Rechercher un produit…" type="search" aria-label="Search / Rechercher">
+</div>
+</header>
+<div id="roles">
+<button data-role="buyer" class="active" data-t="buyer">Acheteur</button>
+<button data-role="account" data-t="account">Mon compte</button>
+<button data-role="vendor" data-t="seller" hidden>Vendeur</button>
+<button data-role="admin" data-t="admin" hidden>Administration</button>
+</div>
+<nav id="nav" aria-label="Categories"></nav>
+<section class="hero" id="hero">
+<small id="welcome">BIENVENUE SUR MVP MARKET</small>
+<h2 data-t="hero">Vos envies, sans frontières.</h2>
+<p data-t="heroDesc">Mode, beauté, technologie et bien plus.</p>
+<button id="discover" data-t="discover">Découvrir les produits</button>
+</section>
+<main>
+<p id="catalogNotice" class="notice" data-t="notice">Commandes en ligne. Frais de livraison et paiement à confirmer.</p>
+<h2 id="heading">Notre sélection</h2>
+<p id="catalogStatus" class="status" role="status" hidden></p>
+<div id="catalog" class="grid"></div>
+<section class="panel" id="cart" hidden>
+<h2 data-t="myCart">Mon panier</h2>
+<p id="cartCountry" class="muted"></p><div id="items"></div><h3 id="total"></h3>
+<label><span data-t="deliveryCity">Ville de livraison</span><select id="deliveryZone" required></select></label>
+<p id="deliveryZoneNote" class="muted" role="status"></p>
+<button id="retryZones" type="button" data-t="refresh" hidden>Actualiser</button>
+<div id="deliverySummary" class="checkout-summary">
+ <div class="amount-line"><span data-t="subtotal">Sous-total articles</span><strong id="quoteSubtotal"></strong></div>
+ <div class="amount-line"><span data-t="deliveryFee">Frais de livraison</span><strong id="quoteFee"></strong></div>
+ <div class="amount-line amount-final"><span data-t="customerTotal">Total à payer</span><strong id="quoteTotal"></strong></div>
+</div>
+<label><span data-t="payment">Mode de paiement</span><select id="payment"></select></label>
+<p class="muted" data-t="paymentNote">Aucun paiement en ligne. Frais de livraison à confirmer.</p>
+<button id="checkout" data-t="checkout">Passer commande</button>
+<form id="delivery" hidden>
+<h3 data-t="delivery">Informations de livraison</h3>
+<input name="name" data-ph="fullName" placeholder="Nom complet" required maxlength="100" autocomplete="name">
+<input name="phone" id="phone" type="tel" required maxlength="25" autocomplete="tel">
+<p id="deliveryCityConfirmed" class="muted"></p>
+<input name="address" data-ph="address" placeholder="Quartier et adresse" required maxlength="250" autocomplete="street-address">
+<button id="confirmOrderBtn" type="submit" data-t="confirmOrder">Confirmer la commande</button>
+</form>
+<p id="checkoutStatus" class="status" role="status"></p>
+<a id="orderWhatsApp" hidden target="_blank" rel="noopener noreferrer" data-t="sendOrder">Envoyer la référence sur WhatsApp</a>
+</section>
+<section class="panel" id="account" hidden>
+<h2 data-t="account">Mon compte</h2>
+<form id="login">
+<input name="email" type="email" placeholder="Email" data-ph="email" required autocomplete="email">
+<input name="password" type="password" data-ph="password" placeholder="Mot de passe" minlength="6" required autocomplete="current-password">
+<button type="submit" data-t="signIn">Connexion</button>
+<button type="button" id="signup" data-t="signUp">Créer un compte</button>
+</form>
+<p id="guestNote" class="muted" hidden data-t="guestNote">Vous pouvez commander sans compte. Vos commandes invité restent liées à cette session; si vous changez de compte, elles ne seront pas automatiquement transférées.</p>
+<p id="authStatus" class="status" role="status"></p>
+<button id="logout" data-t="signOut" hidden>Déconnexion</button>
+</section>
+<section class="panel" id="vendor" hidden>
+<h2 data-t="sellerArea">Espace vendeur</h2>
+<p id="sellerCountry" class="notice"></p>
+<div id="shopGuest" class="notice" hidden><p data-t="sellerLogin">Connectez-vous avec un compte email pour créer votre boutique.</p><button type="button" id="sellerLoginBtn" data-t="signIn">Connexion</button></div>
+<div id="shopPanel" hidden>
+ <div id="shopIdentity"></div>
+ <p id="shopStatus" class="status" role="status"></p>
+ <form id="shopForm" hidden>
+  <h3 id="shopFormTitle">Créer ma boutique</h3>
+  <label><span data-t="shopName">Nom commercial</span><input name="shop_name" required maxlength="100" autocomplete="organization"></label>
+  <label><span data-t="description">Description</span><textarea name="description" maxlength="500"></textarea></label>
+  <label><span data-t="shopPhone">Téléphone professionnel</span><input name="phone" type="tel" maxlength="25" autocomplete="tel"></label>
+  <label><span data-t="logoUrl">Lien HTTPS du logo (facultatif)</span><input name="logo_url" type="url" maxlength="1000" placeholder="https://..."></label>
+  <button type="submit" id="saveShop">Demander la validation</button>
+ </form>
+ <button id="refreshShop" type="button" class="secondary" data-t="refresh">Actualiser</button>
+</div>
+<div id="vendorSalesPanel" class="shop-box" hidden>
+ <h3 data-t="mySales">Mes ventes et commissions</h3>
+ <p class="shop-stat-note" data-t="forecastNote">Montants prévisionnels des nouvelles commandes, non encaissés. Aucun versement automatique.</p>
+ <div id="vendorSales"></div>
+</div>
+<div id="vendorProducts" class="shop-box" hidden>
+<h3 data-t="addProduct">Ajouter un produit</h3>
+<form id="seller">
+<input name="name" data-ph="productName" placeholder="Nom du produit" required maxlength="100">
+<textarea name="description" data-ph="description" placeholder="Description du produit" maxlength="500"></textarea>
+<input name="price" id="price" type="number" min="1" max="100000000" step="1" required>
+<input name="stock" type="number" min="1" max="100000" step="1" data-ph="stock" placeholder="Quantité en stock" required>
+<label><span data-t="category">Catégorie</span><select name="cat" id="sellerCat" required></select></label>
+<label><span data-t="photo">Photo du produit (facultatif)</span><input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<img id="preview" alt="Preview" hidden>
+<label><span data-t="photoUrl">Ou lien HTTPS d’une photo (facultatif)</span><input name="photo_url" type="url" maxlength="1000" placeholder="https://..."></label>
+<p class="muted" data-t="photoHelp">Si l’envoi d’une photo échoue, utilisez un lien HTTPS public.</p>
+<button type="submit" data-t="publish">Publier le produit</button>
+</form>
+<p id="status" class="status" role="status"></p>
+<h3 data-t="myProducts">Mes produits</h3><div id="inventory"></div>
+</div>
+</section>
+<section class="panel" id="admin" hidden>
+<h2 data-t="admin">Administration</h2>
+<p id="adminCountry" class="muted"></p>
+<div class="shop-box">
+<h3 data-t="manageShops">Gestion des boutiques</h3>
+<button type="button" id="refreshAdmin" data-t="refresh">Actualiser</button>
+<p id="adminShopStatus" role="status" class="status"></p><div id="adminShops"></div>
+</div>
+<div class="shop-box">
+<h3 data-t="platformSales">Ventes et commissions de la plateforme</h3>
+<p class="shop-stat-note" data-t="forecastNote">Montants prévisionnels des nouvelles commandes, non encaissés. Aucun versement automatique.</p>
+<div id="adminSales"></div>
+</div>
+<div class="shop-box">
+ <h3 data-t="manageDelivery">Zones et tarifs de livraison</h3>
+ <p class="shop-stat-note" data-t="zoneAdminNote">Les nouveaux tarifs s’appliquent aux prochaines commandes. Les anciennes commandes restent inchangées.</p>
+ <button id="refreshZones" type="button" data-t="refresh">Actualiser</button>
+ <p id="zoneAdminStatus" class="status" role="status"></p>
+ <div id="adminZones"></div>
+ <hr class="section-rule">
+ <form id="zoneForm">
+  <h4 id="zoneFormTitle" data-t="addZone">Ajouter une ville</h4>
+  <label><span data-t="city">Ville</span><input name="city" required maxlength="80"></label>
+  <div class="zone-form-grid">
+   <label><span id="zoneFeeLabel">Tarif de livraison</span><input name="fee" type="number" required min="0" max="100000000" step="1"></label>
+   <label><span id="zoneFreeLabel">Livraison gratuite à partir de (facultatif)</span><input name="free_from" type="number" min="0" max="100000000" step="1"></label>
+  </div>
+  <label class="zone-check"><input type="checkbox" name="active" checked><span data-t="zoneActive">Zone active</span></label>
+  <div class="shop-actions"><button id="saveZone" type="submit" data-t="saveZone">Enregistrer</button><button id="cancelZone" type="button" class="secondary" data-t="cancelEdit" hidden>Annuler</button></div>
+ </form>
+</div>
+<h3 data-t="manageOrders">Gestion des commandes</h3><div id="adminOrders"></div>
+</section>
+<section class="panel" id="history" hidden>
+<h2 data-t="myOrders">Mes commandes</h2>
+<p id="historyCountry" class="muted"></p><div id="orders"></div>
+</section>
+</main>
+<footer><strong>MVP MARKET</strong><p id="footerPayment"></p><p data-t="paymentNote">Aucun paiement en ligne. Frais de livraison à confirmer.</p></footer>
+<a class="whatsapp" id="whatsapp" href="https://wa.me/971504895696" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+'use strict';
+const DB_URL = 'https://mwfneiaxfhjtnphdljou.supabase.co';
+const DB_KEY = 'sb_publishable_Ukw7DDhS4kk4leqoGXOaSg_wfDZzzT7';
+const ADMIN_UID = 'b537dae2-1b66-4d9d-a905-7c119f6b9c4d';
+const db = window.supabase?.createClient(DB_URL, DB_KEY);
+const $ = id => document.getElementById(id);
+const copy = {
+ country:['Pays','Country'],slogan:['Achetez local, vendez partout.','Shop locally, sell globally.'],
+ buyer:['Acheteur','Buyer'],account:['Mon compte','My account'],seller:['Vendeur','Seller'],admin:['Administration','Administration'],
+ hero:['Vos envies, sans frontières.','Your desires, without borders.'],heroDesc:['Mode, beauté, technologie et bien plus.','Fashion, beauty, technology and more.'],
+ discover:['Découvrir les produits','Discover products'],notice:['Commandes en ligne. Choisissez votre ville pour calculer la livraison.','Online orders. Choose your city to calculate delivery.'],
+ search:['Rechercher un produit…','Search for a product…'],selection:['Notre sélection','Our selection'],cart:['Panier','Cart'],myCart:['Mon panier','My cart'],
+ payment:['Mode de paiement','Payment method'],paymentNote:['Aucun paiement en ligne. Les frais de livraison sont calculés avant confirmation.','No online payment. Delivery fees are calculated before confirmation.'],
+ checkout:['Passer commande','Place order'],delivery:['Informations de livraison','Delivery information'],fullName:['Nom complet','Full name'],
+ city:['Ville','City'],address:['Quartier et adresse','Area and address'],confirmOrder:['Confirmer la commande','Confirm order'],sendOrder:['Envoyer la référence sur WhatsApp','Send reference on WhatsApp'],
+ email:['Email','Email'],password:['Mot de passe (6 caractères minimum)','Password (minimum 6 characters)'],signIn:['Connexion','Sign in'],signUp:['Créer un compte','Create an account'],signOut:['Déconnexion','Sign out'],
+ guestNote:['Vous pouvez commander sans compte. Vos commandes invité restent liées à cette session; si vous changez de compte, elles ne seront pas automatiquement transférées.','You can order without an account. Guest orders are tied to this session and will not automatically transfer if you switch accounts.'],
+ guest:['Session invité','Guest session'],connected:['Connecté : ','Signed in: '],confirmEmail:['Vérifiez votre email pour confirmer votre compte.','Check your email to confirm your account.'],
+ sellerArea:['Espace vendeur','Seller area'],productName:['Nom du produit','Product name'],description:['Description du produit','Product description'],stock:['Quantité en stock','Stock quantity'],
+ category:['Catégorie','Category'],photo:['Photo du produit (facultatif)','Product photo (optional)'],publish:['Publier le produit','Publish product'],myProducts:['Mes produits','My products'],
+ manageOrders:['Gestion des commandes','Order management'],myOrders:['Mes commandes','My orders'],loading:['Chargement…','Loading…'],unavailable:['Catalogue indisponible','Catalogue unavailable'],
+ none:['Aucun produit trouvé.','No products found.'],noOrders:['Aucune commande.','No orders.'],add:['Ajouter au panier','Add to cart'],out:['Rupture de stock','Out of stock'],
+ stockLabel:['Stock','Stock'],emptyCart:['Votre panier est vide.','Your cart is empty.'],total:['Total','Total'],stockError:['Stock insuffisant : vérifiez votre panier.','Insufficient stock: check your cart.'],
+ submitting:['Enregistrement…','Saving…'],orderSaved:['Commande enregistrée : ','Order recorded: '],orderMessage:['Merci de confirmer ma commande.','Please confirm my order.'],
+ publishing:['Publication en cours…','Publishing…'],published:['Produit publié avec succès.','Product published successfully.'],imageError:['Image JPG, PNG ou WEBP de 5 Mo maximum.','JPG, PNG or WEBP image, maximum 5 MB.'],
+ edit:['Modifier','Edit'],remove:['Retirer','Remove'],removeConfirm:['Retirer ce produit ?','Remove this product?'],newPrice:['Nouveau prix','New price'],newStock:['Nouveau stock','New stock'],
+ invalid:['Valeur invalide.','Invalid value.'],orders:['Commandes','Orders'],orderValue:['Montant des commandes','Order value'],welcome:['BIENVENUE SUR MVP MARKET','WELCOME TO MVP MARKET'],
+ noSession:['Connexion nécessaire.','Sign-in required.'],marketLabel:['Marché','Market'],imageAlt:['Image du produit','Product image'],realtime:['Nouvelle commande reçue.','New order received.'],
+ sellerLogin:['Connectez-vous avec un compte email pour créer votre boutique.','Sign in with an email account to create your shop.'],
+ shopName:['Nom commercial','Business name'],shopPhone:['Téléphone professionnel','Business phone'],logoUrl:['Lien HTTPS du logo (facultatif)','HTTPS logo link (optional)'],
+ createShop:['Créer ma boutique','Create my shop'],applyShop:['Demander la validation','Request approval'],editShop:['Modifier ma boutique','Edit my shop'],saveShop:['Enregistrer la boutique','Save shop'],
+ shopIntro:['Inscription gratuite. Commission de 10 % par vente. Une boutique par marché.','Free registration. 10% commission per sale. One shop per market.'],
+ pending:['En attente de validation','Pending approval'],approved:['Approuvée','Approved'],rejected:['Refusée','Rejected'],suspended:['Suspendue','Suspended'],
+ shopPending:['Votre demande a été envoyée. Attendez la validation de MVP MARKET avant de publier.','Your request has been submitted. Wait for MVP MARKET approval before publishing.'],
+ shopBlocked:['La publication est bloquée tant que la boutique n’est pas approuvée. Contactez MVP MARKET pour toute question.','Publishing is blocked until your shop is approved. Contact MVP MARKET for questions.'],
+ directShop:['Ventes directes MVP MARKET','MVP MARKET direct sales'],noShops:['Aucune boutique enregistrée.','No shops registered.'],
+ manageShops:['Gestion des boutiques','Manage shops'],refresh:['Actualiser','Refresh'],approve:['Approuver','Approve'],reject:['Refuser','Reject'],suspend:['Suspendre','Suspend'],resetPending:['Remettre en attente','Set to pending'],
+ confirmShop:['Confirmer le statut de la boutique : ','Confirm shop status: '],shopSaved:['Boutique enregistrée.','Shop saved.'],
+ mySales:['Mes ventes et commissions','My sales and commissions'],platformSales:['Ventes et commissions de la plateforme','Platform sales and commissions'],
+ forecastNote:['Montants prévisionnels des nouvelles commandes, non confirmés ni encaissés. Aucun versement automatique.','Forecast amounts for new orders, not confirmed or collected. No automatic payouts.'],
+ gross:['Montant des articles','Gross item value'],commission:['Commission prévue','Expected commission'],net:['Part vendeur prévue','Expected seller share'],orderCount:['Commandes enregistrées','Recorded orders'],
+ noSales:['Aucune vente enregistrée.','No sales recorded.'],saleLines:['Détail des ventes','Sales details'],rate:['Commission','Commission'],
+ addProduct:['Ajouter un produit','Add product'],photoUrl:['Ou lien HTTPS d’une photo (facultatif)','Or HTTPS photo link (optional)'],photoHelp:['Si l’envoi d’une photo échoue, utilisez un lien HTTPS public.','If photo upload fails, use a public HTTPS link.'],
+ invalidLink:['Utilisez un lien HTTPS valide.','Use a valid HTTPS link.'],
+ deliveryCity:['Ville de livraison','Delivery city'],chooseZone:['Choisir une ville','Choose a city'],subtotal:['Sous-total articles','Item subtotal'],deliveryFee:['Frais de livraison','Delivery fee'],customerTotal:['Total à payer','Total due'],freeDelivery:['Livraison gratuite','Free delivery'],
+ deliveryUnavailable:['Aucune zone de livraison disponible. Contactez MVP MARKET.','No delivery zone available. Contact MVP MARKET.'],chooseCityFirst:['Choisissez votre ville pour calculer les frais.','Choose your city to calculate the fee.'],
+ manageDelivery:['Zones et tarifs de livraison','Delivery zones and rates'],zoneAdminNote:['Les nouveaux tarifs s’appliquent aux prochaines commandes. Les anciennes commandes restent inchangées.','New rates apply to future orders. Previous orders are unchanged.'],
+ addZone:['Ajouter une ville','Add a city'],editZone:['Modifier la zone','Edit zone'],zoneRate:['Tarif de livraison','Delivery rate'],zoneFreeFrom:['Livraison gratuite à partir de (facultatif)','Free delivery from (optional)'],zoneActive:['Zone active','Active zone'],zoneInactive:['Zone désactivée','Inactive zone'],saveZone:['Enregistrer','Save'],cancelEdit:['Annuler','Cancel'],zoneSaved:['Tarif enregistré.','Rate saved.'],noZones:['Aucune zone enregistrée.','No zones recorded.'],
+ noHistoricFee:['Livraison non renseignée (ancienne commande)','Delivery fee not recorded (older order)'],knownFees:['Frais de livraison enregistrés','Recorded delivery fees'],knownTotal:['Total avec livraison enregistrée','Total with recorded delivery'],itemValue:['Montant des articles (commandes)','Order item value'],
+ quoteInvalid:['Montant trop élevé ou panier indisponible.','Amount too high or cart unavailable.'],zoneNameDuplicate:['Cette ville existe déjà. Modifiez son tarif.','This city already exists. Edit its rate.'],quoteChanged:['Les tarifs peuvent avoir changé. Vérifiez le panier avant de confirmer de nouveau.','Rates may have changed. Review your cart before confirming again.'],
+ lost:['Produit indisponible','Unavailable product'],loadFail:['Impossible de charger les données. Réessayez.','Could not load data. Try again.'],retry:['Réessayer','Try again'],
+};
+const marketData = {
+ CM:{name:['Cameroun','Cameroon'],flag:'🇨🇲',currency:'FCFA',phone:'+237',pay:['Orange Money','MTN MoMo','Paiement à la livraison']},
+ AE:{name:['Émirats arabes unis','United Arab Emirates'],flag:'🇦🇪',currency:'AED',phone:'+971',pay:['Paiement à la livraison']}
+};
+const cats = ['Tout','Mode','Beauté','Électronique','Maison','Sport'];
+const catEn = ['All','Fashion','Beauty','Electronics','Home','Sports'];
+const statusEn = {'En attente':'Pending','En préparation':'Processing','Expédiée':'Shipped','Livrée':'Delivered','Annulée':'Cancelled'};
+const statuses = ['En attente','En préparation','Expédiée','Livrée'];
+const payName = v => lang === 'en' && v === 'Paiement à la livraison' ? 'Cash on delivery' : v;
+const statusName = v => lang === 'en' ? statusEn[v] || v : v;
+const catName = v => lang === 'en' ? catEn[cats.indexOf(v)] || v : v;
+function storageGet(k, fallback){try{return localStorage.getItem(k) ?? fallback;}catch{return fallback;}}
+function storageSet(k,v){try{localStorage.setItem(k,v);}catch{}}
+function jsonGet(k,fallback){try{return JSON.parse(storageGet(k,'')) ?? fallback;}catch{return fallback;}}
+let lang = storageGet('mvp_language','fr') === 'en' ? 'en' : 'fr';
+let country = storageGet('mvp_market_country','CM');
+if (!Object.hasOwn(marketData,country)) country = 'CM';
+const t = k => copy[k]?.[lang === 'en' ? 1 : 0] || k;
+const marketName = (code=country) => marketData[code] ? marketData[code].flag+' '+marketData[code].name[lang==='en'?1:0] : code;
+const money = (n,code=country) => Number(n).toLocaleString(lang==='en'?'en-GB':'fr-FR')+' '+(marketData[code]?.currency||code);
+const isAdmin = () => user?.id === ADMIN_UID;
+function node(tag,txt,cls){const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n;}
+function btn(txt,fn){const b=node('button',txt);b.type='button';b.onclick=fn;return b;}
+function option(label,value){const o=node('option',label);o.value=value;return o;}
+function message(id,txt,error=false){const n=$(id);n.textContent=txt;n.classList.toggle('error',error);n.hidden=!txt;}
+function errorMessage(e){return e?.message || t('loadFail');}
+const basketKey = code => 'mvp4-basket-'+code;
+function readBasket(code){
+ const b=jsonGet(basketKey(code),code==='CM'?jsonGet('mvp3-basket',{}):{});
+ const result=Object.create(null);
+ if(b&&typeof b==='object'&&!Array.isArray(b))for(const [id,q] of Object.entries(b)){if(/^[0-9a-f-]{36}$/i.test(id)&&Number.isSafeInteger(q)&&q>0) result[id]=q;}
+ return result;
+}
+let basket=readBasket(country), products=[], orderRows=[], category='Tout', page='buyer', user=null;
+let visibleProducts=[],ownShop=null,shopRows=[],salesRows=[],shopsReady=false,salesReady=false,shopError='',salesError='',shopSerial=0;
+const permanentUser=()=>!!user&&!user.is_anonymous;
+const canPublish=()=>isAdmin()||(permanentUser()&&shopsReady&&ownShop?.status==='approved'&&ownShop.seller_id===user.id&&ownShop.country_code===country);
+const httpsLink=v=>{try{const u=new URL(String(v).trim());return u.protocol==='https:'&&!u.username&&!u.password?u.href:null;}catch{return null;}};
+
+let catalogueReady=false, catalogueError='', ordersError='', refreshSerial=0, orderSerial=0, busy=false, previewURL=null;
+let zones=[],zonesReady=false,zonesError='',zonesSerial=0,editingZoneId=null;
+const MAX_RATE=100000000;
+
+const storeBasket = () => storageSet(basketKey(country),JSON.stringify(basket));
+function selectedMarketText(){return t('marketLabel')+' : '+marketName();}
+function setBusy(state){
+ busy=state;
+ $('market').disabled=state;
+ for(const id of ['seller','delivery','login','shopForm','zoneForm']) for(const n of $(id).querySelectorAll('button,input,select,textarea'))n.disabled=state;
+ $('deliveryZone').disabled=state||!zonesReady||!activeZones().length;
+ $('payment').disabled=state;
+ renderDeliverySummary();
+ $('logout').disabled=state;
+}
+function updateStatic(){
+ document.documentElement.lang=lang;
+ document.querySelectorAll('[data-t]').forEach(n=>n.textContent=t(n.dataset.t));
+ document.querySelectorAll('[data-ph]').forEach(n=>n.placeholder=t(n.dataset.ph));
+ $('fr').classList.toggle('active',lang==='fr');$('en').classList.toggle('active',lang==='en');
+ const old=$('payment').value;
+ $('market').replaceChildren(...Object.keys(marketData).map(c=>option(marketName(c)+' · '+marketData[c].currency,c)));
+ $('market').value=country;
+ $('payment').replaceChildren(...marketData[country].pay.map(p=>option(payName(p),p)));
+ $('payment').value=marketData[country].pay.includes(old)?old:'Paiement à la livraison';
+ const selectedCat=$('sellerCat').value;
+ $('sellerCat').replaceChildren(...cats.slice(1).map(c=>option(catName(c),c)));
+ if(cats.slice(1).includes(selectedCat))$('sellerCat').value=selectedCat;
+ $('welcome').textContent=t('welcome')+' · '+marketName();
+ $('phone').placeholder=(lang==='en'?'Phone ':'Téléphone ')+marketData[country].phone;
+ $('price').placeholder=(lang==='en'?'Price ':'Prix ')+marketData[country].currency;
+ for(const id of ['cartCountry','sellerCountry','adminCountry','historyCountry'])$(id).textContent=selectedMarketText();
+ $('footerPayment').textContent=marketData[country].pay.map(payName).join(' · ');
+ $('whatsapp').href='https://wa.me/971504895696?text='+encodeURIComponent('MVP MARKET — '+marketName());
+ $('nav').replaceChildren(...cats.map(c=>{const b=btn(catName(c),()=>{category=c;updateNav();renderCatalog();});b.dataset.cat=c;b.classList.toggle('active',category===c);return b;}));
+ $('search').setAttribute('aria-label',t('search'));
+ renderZoneOptions();renderZoneAdmin();renderCatalog();renderCart();renderInventory();renderOrders();renderAuth();renderShopPanels();
+}
+function updateNav(){for(const b of $('nav').querySelectorAll('button'))b.classList.toggle('active',b.dataset.cat===category);}
+function renderCatalog(){
+ const root=$('catalog');root.replaceChildren();
+ $('heading').textContent=category==='Tout'?t('selection'):catName(category);
+ message('catalogStatus',catalogueError? t('unavailable')+' : '+catalogueError:!catalogueReady?t('loading'):'',!!catalogueError);
+ if(catalogueError){root.append(btn(t('retry'),refreshProducts));return;}
+ if(!catalogueReady)return;
+ const search=$('search').value.trim().toLocaleLowerCase();
+ for(const p of visibleProducts.filter(p=>(category==='Tout'||p.category===category)&&[p.name,p.description,p.category,catName(p.category)].some(v=>String(v||'').toLocaleLowerCase().includes(search)))){
+  const d=node('article',undefined,'product');
+  if(p.image_url&&/^https:\/\//i.test(p.image_url)){const im=node('img',undefined,'photo');im.alt=p.name||t('imageAlt');im.loading='lazy';im.referrerPolicy='no-referrer';im.onerror=()=>im.replaceWith(node('div','📦','photo'));im.src=p.image_url;d.append(im);}else d.append(node('div','📦','photo'));
+  const info=node('div',undefined,'info');
+  info.append(node('span',catName(p.category),'muted'),node('h3',p.name),node('span',money(p.price,p.country_code),'price'));
+  if(p.description)info.append(node('p',p.description,'muted'));
+  info.append(node('span',t('stockLabel')+' : '+p.stock,'muted'));
+  const add=btn(Number(p.stock)>0?t('add'):t('out'),()=>{
+   if(busy)return;
+   if((basket[p.id]||0)>=Number(p.stock))return alert(t('stockError'));
+   basket[p.id]=(basket[p.id]||0)+1;storeBasket();renderCart();
+  });add.disabled=Number(p.stock)<=0;info.append(add);d.append(info);root.append(d);
+ }
+ if(!root.children.length)root.append(node('p',t('none')));
+}
+function validLines(){
+ return visibleProducts.filter(p=>p.country_code===country&&Number.isSafeInteger(basket[p.id])&&basket[p.id]>0);
+}
+function renderCart(){
+ $('items').replaceChildren();
+ let count=0,total=0;
+ for(const p of validLines()){
+  const q=basket[p.id];count+=q;total+=q*Number(p.price);
+  const row=node('div',undefined,'item');
+  const label=node('span',p.name+' × '+q+' — '+money(q*Number(p.price)));
+  if(q>Number(p.stock))label.append(node('p',t('stockError'),'error'));
+  const buttons=node('div',undefined,'buttons');
+  const minus=btn('−',()=>{if(busy)return;if(--basket[p.id]<=0)delete basket[p.id];storeBasket();renderCart();});
+  const plus=btn('+',()=>{if(busy)return;if((basket[p.id]||0)>=Number(p.stock))return alert(t('stockError'));basket[p.id]++;storeBasket();renderCart();});
+  minus.setAttribute('aria-label','Remove one');plus.setAttribute('aria-label','Add one');plus.disabled=q>=Number(p.stock);
+  buttons.append(minus,plus);row.append(label,buttons);$('items').append(row);
+ }
+ if(catalogueReady){
+  const unavailable=Object.keys(basket).filter(id=>!visibleProducts.some(p=>p.id===id));
+  for(const id of unavailable){const row=node('div',undefined,'item');row.append(node('span',t('lost')),btn(t('remove'),()=>{if(busy)return;delete basket[id];storeBasket();renderCart();}));$('items').append(row);}
+ }
+ if(!Object.keys(basket).length)$('items').append(node('p',t('emptyCart')));
+ $('cartBtn').textContent=t('cart')+' ('+count+')';
+ $('total').textContent=t('subtotal')+' : '+money(total);
+ renderDeliverySummary();
+}
+function renderInventory(){
+ const root=$('inventory');root.replaceChildren();if(!canPublish())return;
+ if(!catalogueReady){root.append(node('p',catalogueError||t('loading')));return;}
+ const list=products.filter(p=>p.seller_id===user.id);
+ for(const p of list){
+  const row=node('div',undefined,'item');
+  row.append(node('span',p.name+' · '+money(p.price,p.country_code)+' · '+t('stockLabel')+' '+p.stock));
+  const buttons=node('div',undefined,'buttons');
+  buttons.append(btn(t('edit'),async()=>{
+   if(!canPublish()||busy)return;
+   const price=prompt(t('newPrice')+' ('+marketData[country].currency+')',p.price),stock=prompt(t('newStock'),p.stock);
+   if(price===null||stock===null)return;
+   if(!price.trim()||!stock.trim()||!Number.isSafeInteger(+price)||+price<1||+price>100000000||!Number.isSafeInteger(+stock)||+stock<0||+stock>100000)return alert(t('invalid'));
+   setBusy(true);try{
+    const {error}=await db.from('products').update({price:+price,stock:+stock}).eq('id',p.id).eq('country_code',p.country_code).eq('seller_id',user.id).select('id').single();
+    if(error)throw error;await refreshProducts();
+   }catch(e){message('status',errorMessage(e),true);}finally{setBusy(false);}
+  }),btn(t('remove'),async()=>{
+   if(!canPublish()||busy||!confirm(t('removeConfirm')))return;
+   setBusy(true);try{
+    const {error}=await db.from('products').delete().eq('id',p.id).eq('country_code',p.country_code).eq('seller_id',user.id).select('id').single();
+    if(error)throw error;delete basket[p.id];storeBasket();await refreshProducts();
+   }catch(e){message('status',errorMessage(e),true);}finally{setBusy(false);}
+  }));row.append(buttons);root.append(row);
+ }
+ if(!list.length)root.append(node('p',t('none')));
+}
+function orderAmountRows(o){
+ const out=[node('p',t('subtotal')+' : '+money(o.total,o.country_code))];
+ if(o.delivery_fee===null||o.delivery_fee===undefined)out.push(node('small',t('noHistoricFee'),'muted'));
+ else {
+  out.push(node('p',t('deliveryFee')+' : '+money(o.delivery_fee,o.country_code)));
+  const due=o.amount_due??(Number(o.total)+Number(o.delivery_fee));
+  out.push(node('strong',t('customerTotal')+' : '+money(due,o.country_code),'price'));
+ }
+ return out;
+}
+function renderOrders(){
+ const personal=$('orders'),admin=$('adminOrders');personal.replaceChildren();admin.replaceChildren();
+ if(!user)return;
+ if(ordersError){personal.append(node('p',ordersError,'error'));if(isAdmin())admin.append(node('p',ordersError,'error'));return;}
+ const currentRows=orderRows.filter(o=>o.country_code===country);
+ const own=currentRows.filter(o=>o.buyer_id===user.id);
+ if(!own.length)personal.append(node('p',t('noOrders')));
+ for(const o of own){const row=node('div',undefined,'item');const detail=node('div');detail.append(node('strong',statusName(o.status)),...orderAmountRows(o),node('p',o.city||''),node('small',String(o.id),'muted'));row.append(detail);personal.append(row);}
+ if(!isAdmin())return;
+ const stats=node('div',undefined,'stats');
+ const recorded=currentRows.filter(o=>o.delivery_fee!==null&&o.delivery_fee!==undefined);
+ const statItems=[[t('itemValue'),money(currentRows.reduce((a,o)=>a+Number(o.total||0),0),country)],
+ [t('knownFees'),money(recorded.reduce((a,o)=>a+Number(o.delivery_fee),0),country)],
+ [t('knownTotal'),money(recorded.reduce((a,o)=>a+Number(o.amount_due??(Number(o.total)+Number(o.delivery_fee))),0),country)],
+ [t('orders'),currentRows.length],...statuses.map(s=>[statusName(s),currentRows.filter(o=>o.status===s).length])];
+ for(const [label,value] of statItems){const card=node('div',undefined,'stat');card.append(node('span',label),node('strong',String(value)));stats.append(card);}admin.append(stats);
+ for(const o of currentRows){
+  const card=node('div',undefined,'item'),detail=node('div');
+  detail.append(node('strong',o.customer_name),node('p',o.phone),node('p',[o.city,o.address].filter(Boolean).join(' — ')),node('p',statusName(o.status)),...orderAmountRows(o),node('p',payName(o.payment_method)),node('small',String(o.id),'muted'));
+  for(const i of Array.isArray(o.items)?o.items:[])detail.append(node('p',i.name+' × '+i.quantity));
+  card.append(detail);
+  const index=statuses.indexOf(o.status),next=index>=0?statuses[index+1]:null;
+  if(next)card.append(btn(statusName(next),async()=>{
+   if(!isAdmin()||busy)return;setBusy(true);
+   try{const{error}=await db.from('orders').update({status:next}).eq('id',o.id).eq('country_code',o.country_code).eq('status',o.status).select('id').single();if(error)throw error;await refreshOrders();}catch(e){alert(errorMessage(e));}finally{setBusy(false);}
+  }));
+  admin.append(card);
+ }
+ if(!currentRows.length)admin.append(node('p',t('noOrders')));
+}
+function renderAuth(){
+ const admin=isAdmin(),guest=!!user?.is_anonymous;
+ $('login').hidden=!!user&&!guest;
+ $('guestNote').hidden=!!user&&!guest;
+ $('logout').hidden=!user;
+ $('authStatus').textContent=user?(guest?t('guest'):t('connected')+(user.email||'')):'';
+ document.querySelector('[data-role="vendor"]').hidden=false;
+ document.querySelector('[data-role="admin"]').hidden=!admin;
+ if(!admin&&page==='admin')page='account';
+ showPage(page);
+}
+function showPage(p){
+ if(p==='admin'&&!isAdmin())p='account';
+ if(page!==p){$('cart').hidden=true;$('delivery').hidden=true;}
+ page=p;
+ for(const id of ['nav','hero','catalogNotice','heading','catalog','search','cartBtn'])$(id).hidden=p!=='buyer';
+ $('catalogStatus').hidden=p!=='buyer'||(!catalogueError&&catalogueReady);
+ $('history').hidden=p!=='buyer'||!user;
+ for(const id of ['account','vendor','admin'])$(id).hidden=p!==id;
+ if(p!=='buyer')$('cart').hidden=true;
+ for(const b of document.querySelectorAll('[data-role]'))b.classList.toggle('active',b.dataset.role===p);
+}
+async function refreshProducts(){
+ const code=country,seq=++refreshSerial;
+ catalogueReady=false;catalogueError='';renderCatalog();renderCart();renderInventory();
+ if(!db){catalogueError=t('loadFail');renderCatalog();return;}
+ try{
+  const {data,error}=await db.from('products').select('*').eq('country_code',code).order('created_at',{ascending:false});
+  if(seq!==refreshSerial||code!==country)return;
+  if(error)throw error;
+  const rows=(data||[]).filter(p=>p.country_code===code&&Number.isSafeInteger(Number(p.price))&&Number(p.price)>0);
+  // RLS permits owners and administrators to see extra rows. Keep those out of the buyer catalogue unless approved.
+  const elevated=rows.filter(p=>p.seller_id!==ADMIN_UID&&(isAdmin()||p.seller_id===user?.id));
+  const checks=new Map(await Promise.all([...new Set(elevated.map(p=>p.seller_id))].map(async id=>{
+   const {data,error}=await db.rpc('shop_is_approved',{p_seller:id,p_country:code});
+   return [id,!error&&data===true];
+  })));
+  if(seq!==refreshSerial||code!==country)return;
+  products=rows;
+  visibleProducts=rows.filter(p=>p.seller_id===ADMIN_UID||!checks.has(p.seller_id)||checks.get(p.seller_id));
+  catalogueReady=true;
+ }catch(e){if(seq!==refreshSerial||code!==country)return;products=[];visibleProducts=[];catalogueError=errorMessage(e);}
+ renderCatalog();renderCart();renderInventory();showPage(page);
+}
+async function refreshOrders(){
+ const seq=++orderSerial,code=country,uid=user?.id;
+ orderRows=[];ordersError='';renderOrders();
+ if(!db||!uid)return;
+ try{
+  let query=db.from('orders').select('*').eq('country_code',code).order('created_at',{ascending:false});
+  if(!isAdmin())query=query.eq('buyer_id',uid);
+  const {data,error}=await query;
+  if(seq!==orderSerial||code!==country||uid!==user?.id)return;
+  if(error)throw error;orderRows=data||[];
+ }catch(e){if(seq!==orderSerial||code!==country||uid!==user?.id)return;ordersError=errorMessage(e);}
+ renderOrders();
+}
+function switchMarket(code){
+ if(busy||!marketData[code]||code===country){$('market').value=country;return;}
+ storeBasket();country=code;storageSet('mvp_market_country',code);
+ basket=readBasket(code);products=[];visibleProducts=[];orderRows=[];resetShopState();resetZones();catalogueReady=false;catalogueError='';ordersError='';
+ category='Tout';$('search').value='';$('delivery').reset();$('delivery').hidden=true;$('orderWhatsApp').hidden=true;message('checkoutStatus','');
+ $('seller').reset();clearPreview();message('status','');
+ updateStatic();refreshProducts();refreshOrders();refreshShops();refreshDeliveryZones();
+}
+$('market').onchange=e=>switchMarket(e.target.value);
+for(const l of ['fr','en'])$(l).onclick=()=>{lang=l;storageSet('mvp_language',l);updateStatic();};
+for(const b of document.querySelectorAll('[data-role]'))b.onclick=()=>{if(busy)return;showPage(b.dataset.role);if(['admin','buyer'].includes(page))refreshOrders();if(['vendor','admin'].includes(page))refreshShops();if(['admin','buyer'].includes(page))refreshDeliveryZones();};
+$('search').oninput=renderCatalog;
+$('discover').onclick=()=>$('heading').scrollIntoView({behavior:'smooth'});
+$('cartBtn').onclick=()=>{$('cart').hidden=false;$('cart').scrollIntoView({behavior:'smooth'});if(!busy)refreshDeliveryZones();};
+$('checkout').onclick=()=>{
+ if(busy||!catalogueReady)return;
+ if(!currentQuote())return alert(t('chooseCityFirst'));
+ if(!validLines().length)return alert(t('emptyCart'));
+ if(validLines().some(p=>basket[p.id]>Number(p.stock)))return alert(t('stockError'));
+ $('delivery').hidden=false;$('orderWhatsApp').hidden=true;message('checkoutStatus','');
+};
+$('delivery').onsubmit=async e=>{
+ e.preventDefault();
+ if(busy||!db||!catalogueReady)return;
+ const quote=currentQuote();
+ if(!quote)return message('checkoutStatus',t('chooseCityFirst'),true);
+ if(!Number.isSafeInteger(quote.total)||quote.subtotal<=0)return message('checkoutStatus',t('quoteInvalid'),true);
+ const items=Object.fromEntries(validLines().map(p=>[p.id,basket[p.id]]));
+ if(!Object.keys(items).length)return alert(t('emptyCart'));
+ if(validLines().some(p=>basket[p.id]>Number(p.stock)))return alert(t('stockError'));
+ const f=new FormData(e.target),payment=$('payment').value,code=country;
+ if(!marketData[code].pay.includes(payment))return alert(t('invalid'));
+ setBusy(true);message('checkoutStatus',t('submitting'));
+ try{
+  if(!user){const {data,error}=await db.auth.signInAnonymously();if(error)throw error;user=data.user;renderAuth();}
+  if(!user)throw new Error(t('noSession'));
+  const {data,error}=await db.rpc('create_order_with_delivery',{p_name:f.get('name').trim(),p_phone:f.get('phone').trim(),p_zone_id:quote.zone.id,p_address:f.get('address').trim(),p_items:items,p_payment:payment,p_expected_subtotal:quote.subtotal,p_expected_fee:quote.fee});
+  if(error)throw error;
+  basket=Object.create(null);storeBasket();renderCart();$('delivery').reset();$('delivery').hidden=true;
+  const confirmation=t('orderSaved')+data+' · '+t('customerTotal')+' : '+money(quote.total,code);
+  message('checkoutStatus',confirmation);
+  $('orderWhatsApp').href='https://wa.me/971504895696?text='+encodeURIComponent('MVP MARKET — '+marketName(code)+'\n'+confirmation+'\n'+t('orderMessage'));
+  $('orderWhatsApp').hidden=false;
+  await Promise.all([refreshProducts(),refreshOrders(),refreshShops()]);
+ }catch(e){message('checkoutStatus',errorMessage(e)+' — '+t('quoteChanged'),true);await Promise.all([refreshProducts(),refreshDeliveryZones()]);}finally{setBusy(false);renderCart();}
+};
+async function login(signup){
+ if(busy||!db||!$('login').reportValidity())return;
+ const f=new FormData($('login')),email=String(f.get('email')).trim(),password=String(f.get('password'));
+ setBusy(true);
+ try{
+  const {data,error}=await (signup?db.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}}):db.auth.signInWithPassword({email,password}));
+  if(error)throw error;
+  if(signup&&!data.session)message('authStatus',t('confirmEmail'));
+  else{$('login').reset();if(data.user)user=data.user;renderAuth();await refreshOrders();}
+ }catch(e){message('authStatus',errorMessage(e),true);}finally{setBusy(false);}
+}
+$('login').onsubmit=e=>{e.preventDefault();login(false);};
+$('signup').onclick=()=>login(true);
+$('logout').onclick=async()=>{if(busy||!db)return;setBusy(true);try{const{error}=await db.auth.signOut();if(error)throw error;user=null;orderRows=[];resetShopState();renderAuth();renderOrders();renderShopPanels();}catch(e){message('authStatus',errorMessage(e),true);}finally{setBusy(false);}};
+function clearPreview(){if(previewURL)URL.revokeObjectURL(previewURL);previewURL=null;$('preview').removeAttribute('src');$('preview').hidden=true;}
+$('photoInput').onchange=()=>{clearPreview();const f=$('photoInput').files[0];if(f){previewURL=URL.createObjectURL(f);$('preview').src=previewURL;$('preview').hidden=false;}};
+$('seller').onsubmit=async e=>{
+ e.preventDefault();if(busy||!canPublish()||!db)return;
+ const form=e.target,f=new FormData(form),file=$('photoInput').files[0],code=country,uid=user.id;
+ const price=Number(f.get('price')),stock=Number(f.get('stock')),name=String(f.get('name')).trim();
+ if(!name||!Number.isSafeInteger(price)||price<1||price>100000000||!Number.isSafeInteger(stock)||stock<1||stock>100000||!cats.slice(1).includes(f.get('cat')))return message('status',t('invalid'),true);
+ const link=String(f.get('photo_url')||'').trim();
+ if(link&&!httpsLink(link))return message('status',t('invalidLink'),true);
+ let path=null,photo=link?httpsLink(link):null;setBusy(true);message('status',t('publishing'));
+ try{
+  if(file){
+   const types={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
+   if(!Object.hasOwn(types,file.type)||file.size>5*1024*1024)throw new Error(t('imageError'));
+   const candidate=uid+'/'+crypto.randomUUID()+'.'+types[file.type];
+   const {error}=await db.storage.from('Product-image').upload(candidate,file,{upsert:false});
+   if(error)throw error;path=candidate;photo=db.storage.from('Product-image').getPublicUrl(path).data.publicUrl;
+  }
+  const {error}=await db.from('products').insert({seller_id:uid,country_code:code,name,description:String(f.get('description')).trim(),category:f.get('cat'),price,stock,image_url:photo});
+  if(error)throw error;path=null;form.reset();clearPreview();message('status',t('published'));await refreshProducts();
+ }catch(e){if(path){try{await db.storage.from('Product-image').remove([path]);}catch{}}message('status',errorMessage(e),true);}finally{setBusy(false);}
+};
+// Professional seller dashboards
+function resetShopState(){
+ shopSerial++;ownShop=null;shopRows=[];salesRows=[];shopsReady=false;salesReady=false;shopError='';salesError='';
+ $('shopForm').reset();$('shopForm').hidden=true;
+ message('shopStatus','');message('adminShopStatus','');
+}
+function fillShopForm(shop){
+ const form=$('shopForm');
+ for(const k of ['shop_name','description','phone','logo_url'])form.elements[k].value=shop?.[k]||'';
+}
+function shopState(s){
+ return node('span',t(s),'shop-state '+s);
+}
+function statCard(label,value){
+ const card=node('div',undefined,'stat');card.append(node('span',label),node('strong',String(value)));return card;
+}
+function renderSales(root,rows,admin){
+ root.replaceChildren();
+ if(salesError){root.append(node('p',salesError,'error'));return;}
+ if(!salesReady){root.append(node('p',t('loading')));return;}
+ const scoped=rows.filter(r=>r.country_code===country&&(admin||r.seller_id===user?.id));
+ const totals=scoped.reduce((v,r)=>[v[0]+Number(r.gross_amount||0),v[1]+Number(r.commission_amount||0),v[2]+Number(r.seller_amount||0)],[0,0,0]);
+ const stats=node('div',undefined,'stats');
+ stats.append(statCard(t('gross'),money(totals[0])),statCard(t('commission'),money(totals[1])),statCard(t('net'),money(totals[2])),statCard(t('orderCount'),new Set(scoped.map(r=>r.order_id)).size));
+ root.append(stats);
+ if(!scoped.length){root.append(node('p',t('noSales'),'muted'));return;}
+ root.append(node('h4',t('saleLines')));
+ for(const r of scoped){
+  const row=node('div',undefined,'shop-row');
+  row.append(node('strong',r.product_name+' × '+r.quantity),node('p',t('gross')+' : '+money(r.gross_amount,r.country_code)),
+   node('p',t('rate')+' '+Number(r.commission_rate)+' % · '+money(r.commission_amount,r.country_code)),node('p',t('net')+' : '+money(r.seller_amount,r.country_code)),node('small',String(r.order_id),'muted'));
+  if(admin){const shop=shopRows.find(s=>s.seller_id===r.seller_id);row.append(node('p',shop?.shop_name||(r.seller_id===ADMIN_UID?'MVP MARKET':String(r.seller_id)),'muted'));}
+  root.append(row);
+ }
+}
+function renderShopPanels(){
+ const registered=permanentUser(),admin=isAdmin();
+ $('shopGuest').hidden=registered;
+ $('shopPanel').hidden=!registered;
+ $('vendorProducts').hidden=!canPublish();
+ $('vendorSalesPanel').hidden=!registered;
+ const identity=$('shopIdentity');identity.replaceChildren();
+ $('shopForm').hidden=true;
+ if(registered){
+  if(admin)identity.append(node('h3',t('directShop')));
+  else if(shopError)identity.append(node('p',shopError,'error'));
+  else if(!shopsReady)identity.append(node('p',t('loading')));
+  else if(!ownShop){
+   identity.append(node('p',t('shopIntro')));
+   $('shopFormTitle').textContent=t('createShop');$('saveShop').textContent=t('applyShop');$('shopForm').hidden=false;
+  }else{
+   const head=node('div',undefined,'shop-head'),content=node('div');
+   const logo=httpsLink(ownShop.logo_url||'');
+   if(logo){const img=node('img',undefined,'shop-logo');img.alt=ownShop.shop_name;img.referrerPolicy='no-referrer';img.src=logo;img.onerror=()=>img.remove();head.append(img);}
+   content.append(node('h3',ownShop.shop_name),shopState(ownShop.status));head.append(content);identity.append(head);
+   identity.append(node('p',t('rate')+' : '+Number(ownShop.commission_rate)+' %','muted'));
+   if(ownShop.status==='pending')identity.append(node('p',t('shopPending'),'notice'));
+   else if(ownShop.status!=='approved')identity.append(node('p',t('shopBlocked'),'notice'));
+   $('shopFormTitle').textContent=t('editShop');$('saveShop').textContent=t('saveShop');$('shopForm').hidden=false;
+  }
+  renderSales($('vendorSales'),salesRows,false);
+ }else $('vendorSales').replaceChildren();
+ const adminRoot=$('adminShops');adminRoot.replaceChildren();$('adminSales').replaceChildren();
+ if(!admin)return;
+ if(shopError)adminRoot.append(node('p',shopError,'error'));
+ else if(!shopsReady)adminRoot.append(node('p',t('loading')));
+ else if(!shopRows.length)adminRoot.append(node('p',t('noShops')));
+ else for(const shop of shopRows){
+  const row=node('div',undefined,'shop-row');
+  row.append(node('strong',shop.shop_name),node('p',shop.description||''),node('p',shop.phone||''),shopState(shop.status),node('p',t('rate')+' : '+shop.commission_rate+' %','muted'));
+  const actions=node('div',undefined,'shop-actions');
+  for(const [status,label] of [['approved','approve'],['rejected','reject'],['suspended','suspend'],['pending','resetPending']]){
+   const b=btn(t(label),async()=>{
+    if(busy||!isAdmin()||!confirm(t('confirmShop')+t(status)))return;
+    setBusy(true);message('adminShopStatus',t('submitting'));
+    try{
+     const {error}=await db.rpc('validate_shop',{p_shop_id:shop.id,p_status:status});if(error)throw error;
+     message('adminShopStatus',t('shopSaved'));await Promise.all([refreshShops(),refreshProducts()]);
+    }catch(e){message('adminShopStatus',errorMessage(e),true);}finally{setBusy(false);}
+   });
+   b.disabled=shop.status===status;actions.append(b);
+  }
+  row.append(actions);adminRoot.append(row);
+ }
+ renderSales($('adminSales'),salesRows,true);
+}
+async function refreshShops(){
+ const seq=++shopSerial,uid=user?.id,code=country,admin=isAdmin();
+ if(!db||!permanentUser()){resetShopState();renderShopPanels();renderInventory();return;}
+ shopsReady=false;salesReady=false;shopError='';salesError='';renderShopPanels();
+ const loadShop=async()=>{
+  try{
+   let q=db.from('seller_shops').select('id,seller_id,shop_name,description,logo_url,phone,country_code,status,commission_rate').eq('country_code',code).order('created_at',{ascending:false});
+   if(!admin)q=q.eq('seller_id',uid);
+   const {data,error}=await q;if(error)throw error;
+   if(seq!==shopSerial||uid!==user?.id||country!==code)return;
+   shopRows=data||[];ownShop=shopRows.find(s=>s.seller_id===uid)||null;shopsReady=true;fillShopForm(ownShop);
+  }catch(e){if(seq!==shopSerial||uid!==user?.id||country!==code)return;shopError=errorMessage(e);ownShop=null;shopRows=[];}
+ };
+ const loadSales=async()=>{
+  try{
+   let q=db.from('seller_sales').select('id,order_id,seller_id,product_name,country_code,currency,quantity,gross_amount,commission_rate,commission_amount,seller_amount,created_at').eq('country_code',code).order('created_at',{ascending:false}).order('id',{ascending:false});
+   if(!admin)q=q.eq('seller_id',uid);
+   // Fetch in pages to avoid counting only the API's first 1,000 rows.
+   let rows=[];
+   for(let offset=0;;offset+=500){
+    const {data,error}=await q.range(offset,offset+499);if(error)throw error;
+    if(seq!==shopSerial||uid!==user?.id||country!==code)return;
+    rows.push(...(data||[]));if(!data||data.length<500)break;
+   }
+   salesRows=rows;salesReady=true;
+  }catch(e){if(seq!==shopSerial||uid!==user?.id||country!==code)return;salesRows=[];salesError=errorMessage(e);}
+ };
+ await Promise.all([loadShop(),loadSales()]);
+ if(seq===shopSerial&&uid===user?.id&&country===code){renderShopPanels();renderInventory();}
+}
+$('sellerLoginBtn').onclick=()=>showPage('account');
+$('refreshShop').onclick=()=>{if(!busy)refreshShops();};
+$('refreshAdmin').onclick=()=>{if(!busy)Promise.all([refreshShops(),refreshOrders(),refreshProducts(),refreshDeliveryZones()]);};
+$('shopForm').onsubmit=async e=>{
+ e.preventDefault();if(busy||!permanentUser()||isAdmin()||!shopsReady||shopError||!db)return;
+ const f=new FormData(e.target),uid=user.id,code=country,name=String(f.get('shop_name')||'').trim(),link=String(f.get('logo_url')||'').trim();
+ if(!name||name.length>100)return message('shopStatus',t('invalid'),true);
+ if(link&&!httpsLink(link))return message('shopStatus',t('invalidLink'),true);
+ const values={shop_name:name,description:String(f.get('description')||'').trim(),phone:String(f.get('phone')||'').trim(),logo_url:link?httpsLink(link):null};
+ setBusy(true);message('shopStatus',t('submitting'));
+ try{
+  let q;
+  if(ownShop)q=db.from('seller_shops').update(values).eq('id',ownShop.id).eq('seller_id',uid).eq('country_code',code).select('id').single();
+  else q=db.from('seller_shops').insert({...values,seller_id:uid,country_code:code});
+  const {error}=await q;if(error)throw error;
+  message('shopStatus',t('shopSaved'));await refreshShops();
+ }catch(e){message('shopStatus',errorMessage(e),true);}finally{setBusy(false);}
+};
+// Delivery quotes and administration
+function activeZones(){
+ return zones.filter(z=>z.country_code===country&&z.active===true&&Number.isSafeInteger(Number(z.fee))&&Number(z.fee)>=0&&(z.free_from===null||z.free_from===undefined||(Number.isSafeInteger(Number(z.free_from))&&Number(z.free_from)>=0)));
+}
+function currentQuote(){
+ if(!zonesReady||zonesError||!catalogueReady)return null;
+ const zone=activeZones().find(z=>z.id===$('deliveryZone').value);
+ if(!zone)return null;
+ const lines=validLines();
+ if(!lines.length||Object.keys(basket).some(id=>!lines.some(p=>p.id===id)))return null;
+ const subtotal=lines.reduce((s,p)=>s+Number(p.price)*basket[p.id],0);
+ if(!Number.isSafeInteger(subtotal)||subtotal<=0)return null;
+ const fee=zone.free_from!==null&&zone.free_from!==undefined&&subtotal>=Number(zone.free_from)?0:Number(zone.fee);
+ if(!Number.isSafeInteger(subtotal+fee))return null;
+ return {zone,subtotal,fee,total:subtotal+fee};
+}
+function renderDeliverySummary(){
+ const quote=currentQuote(),subtotal=validLines().reduce((a,p)=>a+Number(p.price)*basket[p.id],0);
+ const selected=activeZones().find(z=>z.id===$('deliveryZone').value);
+ $('quoteSubtotal').textContent=money(subtotal);
+ $('quoteFee').textContent=quote?(quote.fee===0?t('freeDelivery'):money(quote.fee)):'—';
+ $('quoteTotal').textContent=quote?money(quote.total):'—';
+ $('deliveryCityConfirmed').textContent=selected?t('deliveryCity')+' : '+selected.city:'';
+ $('checkout').disabled=busy||!quote;
+ $('confirmOrderBtn').disabled=busy||!quote;
+}
+function renderZoneOptions(){
+ const old=$('deliveryZone').value;
+ const list=activeZones();
+ $('deliveryZone').replaceChildren(option(t('chooseZone'),''),...list.map(z=>option(z.city+' · '+money(z.fee),z.id)));
+ $('deliveryZone').value=list.some(z=>z.id===old)?old:'';
+ $('deliveryZone').disabled=busy||!zonesReady||!list.length;
+ const text=zonesError?zonesError:!zonesReady?t('loading'):!list.length?t('deliveryUnavailable'):$('deliveryZone').value?'':t('chooseCityFirst');
+ message('deliveryZoneNote',text,!!zonesError);
+ $('retryZones').hidden=!zonesError;
+ renderDeliverySummary();
+}
+function resetZoneEditor(){
+ editingZoneId=null;$('zoneForm').reset();$('zoneForm').elements.active.checked=true;$('cancelZone').hidden=true;
+ $('zoneFormTitle').textContent=t('addZone');
+}
+function resetZones(){
+ zonesSerial++;zones=[];zonesReady=false;zonesError='';$('deliveryZone').value='';resetZoneEditor();message('zoneAdminStatus','');
+}
+function renderZoneAdmin(){
+ const root=$('adminZones');root.replaceChildren();
+ $('zoneFormTitle').textContent=t(editingZoneId?'editZone':'addZone');
+ $('zoneFeeLabel').textContent=t('zoneRate')+' ('+marketData[country].currency+')';
+ $('zoneFreeLabel').textContent=t('zoneFreeFrom')+' · '+marketData[country].currency;
+ $('zoneForm').hidden=!isAdmin();
+ if(!isAdmin())return;
+ if(zonesError){root.append(node('p',zonesError,'error'));return;}
+ if(!zonesReady){root.append(node('p',t('loading')));return;}
+ for(const z of zones){
+  const row=node('div',undefined,'zone-row'),head=node('div',undefined,'zone-head'),detail=node('div');
+  detail.append(node('strong',z.city),node('p',money(z.fee)));
+  if(z.free_from!==null&&z.free_from!==undefined)detail.append(node('small',t('zoneFreeFrom')+' : '+money(z.free_from),'muted'));
+  detail.append(node('p',t(z.active?'zoneActive':'zoneInactive'),'muted'));
+  const edit=btn(t('edit'),()=>{
+   if(busy||!isAdmin())return;
+   editingZoneId=z.id;
+   const form=$('zoneForm');form.elements.city.value=z.city;form.elements.fee.value=z.fee;
+   form.elements.free_from.value=z.free_from??'';form.elements.active.checked=z.active===true;
+   $('zoneFormTitle').textContent=t('editZone');$('cancelZone').hidden=false;form.scrollIntoView({behavior:'smooth'});
+  });
+  head.append(detail,edit);row.append(head);root.append(row);
+ }
+ if(!zones.length)root.append(node('p',t('noZones')));
+}
+async function refreshDeliveryZones(){
+ const seq=++zonesSerial,code=country,uid=user?.id,admin=isAdmin();
+ zonesReady=false;zonesError='';renderZoneOptions();renderZoneAdmin();
+ try{
+  if(!db)throw new Error(t('loadFail'));
+  let q=db.from('delivery_zones').select('id,country_code,city,fee,free_from,active').eq('country_code',code).order('city');
+  if(!admin)q=q.eq('active',true);
+  const {data,error}=await q;
+  if(seq!==zonesSerial||code!==country||uid!==user?.id)return;
+  if(error)throw error;zones=data||[];zonesReady=true;
+ }catch(e){if(seq!==zonesSerial||code!==country||uid!==user?.id)return;zones=[];zonesError=errorMessage(e);}
+ renderZoneOptions();renderZoneAdmin();
+}
+$('deliveryZone').onchange=()=>{renderDeliverySummary();if(currentQuote())message('deliveryZoneNote','');};
+$('retryZones').onclick=()=>{if(!busy)refreshDeliveryZones();};
+$('refreshZones').onclick=()=>{if(!busy)refreshDeliveryZones();};
+$('cancelZone').onclick=()=>{if(!busy)resetZoneEditor();};
+$('zoneForm').onsubmit=async e=>{
+ e.preventDefault();
+ if(busy||!isAdmin()||!db||!zonesReady)return;
+ const f=new FormData(e.target),code=country,city=String(f.get('city')||'').trim(),rawFee=String(f.get('fee')??'').trim(),rawFree=String(f.get('free_from')??'').trim(),fee=Number(rawFee),free=rawFree===''?null:Number(rawFree),id=editingZoneId;
+ if(!city||city.length>80||!rawFee||!Number.isSafeInteger(fee)||fee<0||fee>MAX_RATE||(free!==null&&(!Number.isSafeInteger(free)||free<0||free>MAX_RATE)))return message('zoneAdminStatus',t('invalid'),true);
+ if(zones.some(z=>z.id!==id&&z.city.trim().toLocaleLowerCase()===city.toLocaleLowerCase()))return message('zoneAdminStatus',t('zoneNameDuplicate'),true);
+ const values={city,fee,free_from:free,active:$('zoneForm').elements.active.checked};
+ setBusy(true);message('zoneAdminStatus',t('submitting'));
+ try {
+  const q=id?db.from('delivery_zones').update(values).eq('id',id).eq('country_code',code).select('id').single():db.from('delivery_zones').insert({...values,country_code:code});
+  const {error}=await q;if(error)throw error;
+  resetZoneEditor();message('zoneAdminStatus',t('zoneSaved'));await refreshDeliveryZones();
+ }catch(e){message('zoneAdminStatus',errorMessage(e),true);}finally{setBusy(false);}
+};
+updateStatic();showPage('buyer');
+if(db){
+ db.auth.onAuthStateChange((_event,session)=>{
+  user=session?.user||null;
+  resetShopState();
+  setTimeout(()=>{renderAuth();renderInventory();renderShopPanels();resetZoneEditor();refreshOrders();refreshProducts();refreshShops();refreshDeliveryZones();},0);
+ });
+ db.channel('mvp-market-orders-v2').on('postgres_changes',{event:'*',schema:'public',table:'orders'},payload=>{
+  if(!user||payload.new?.country_code!==country)return;
+  if(payload.eventType==='INSERT'&&isAdmin())alert(t('realtime'));
+  if(payload.eventType==='UPDATE'&&payload.new?.buyer_id===user.id&&payload.old?.status&&payload.old.status!==payload.new.status)message('checkoutStatus',statusName(payload.new.status));
+  refreshOrders();refreshShops();
+ }).subscribe();
+}
+refreshProducts();refreshDeliveryZones();
+</script>
+</body>
+</html>
