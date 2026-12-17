@@ -82,6 +82,74 @@ footer{background:var(--dark);color:var(--lightgold);padding:24px 24px 86px;text
 .shop-row p{margin:6px 0}
 .shop-row:last-child{border-bottom:0}
 .shop-actions .secondary{background:white;border:1px solid #a7c9b7;color:var(--ink)}
+
+.checkout-summary{border:1px solid #dce8df;border-radius:12px;padding:14px;margin:12px 0;background:#f0f7f4}
+.checkout-summary .amount-line{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:7px 0}
+.checkout-summary .amount-final{border-top:1px solid #c6d9cf;padding-top:12px;margin-top:12px;font-size:20px;color:var(--green)}
+.checkout-summary .amount-final strong{overflow-wrap:anywhere}
+.zone-row{padding:12px 0;border-bottom:1px solid #dce8df;overflow-wrap:anywhere}
+.zone-row:last-child{border-bottom:0}
+.zone-row p{margin:5px 0}
+.zone-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.zone-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.zone-check{display:flex!important;align-items:center;gap:8px}
+.zone-check input{width:auto}
+
+/* Phase 5 — optimisation mobile (aucune modification du backend) */
+@media (max-width: 600px) {
+  header { padding: 14px 12px; }
+  .controls { gap: 10px; align-items: center; }
+  .market { min-width: 0; flex: 1 1 180px; }
+  .market select { max-width: 100%; flex: 1; }
+  .language { flex-shrink: 0; }
+  .line { gap: 10px; }
+  .brand { min-width: 0; flex: 1 1 185px; gap: 9px; }
+  .brand img { flex: 0 0 auto; width: 65px; height: 65px; }
+  .brand > div { min-width: 0; overflow-wrap: anywhere; }
+  #cartBtn { flex: 0 0 auto; min-height: 44px; white-space: nowrap; }
+  #roles { flex-wrap: wrap; padding: 10px 12px; }
+  #roles button { min-height: 44px; white-space: normal; overflow-wrap: anywhere; }
+  nav {
+    max-width: 100%;
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 12px;
+    scroll-padding-inline: 12px;
+    -webkit-overflow-scrolling: touch;
+  }
+  nav button {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: max-content;
+    min-height: 44px;
+    white-space: nowrap;
+    padding: 11px 16px;
+    font-size: 14px;
+  }
+  input, select, textarea { font-size: 16px; }
+  .hero { margin: 12px 12px 0; padding: 24px 18px; }
+  main { padding: 12px; min-width: 0; }
+  .grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  .product, .info, .panel, .shop-box { min-width: 0; }
+  .panel, .shop-box { padding: 14px; overflow-wrap: anywhere; }
+  .info button, .shop-actions button { min-height: 44px; white-space: normal; overflow-wrap: anywhere; }
+  .zone-form-grid { grid-template-columns: 1fr; }
+  footer { padding: 24px 16px; overflow-wrap: anywhere; }
+  .whatsapp {
+    position: static;
+    display: table;
+    max-width: calc(100% - 24px);
+    margin: 12px auto calc(16px + env(safe-area-inset-bottom, 0px));
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 340px) {
+  .grid { grid-template-columns: minmax(0,1fr); }
+  .brand img { width: 58px; height: 58px; }
+}
 </style>
 </head>
 <body>
@@ -121,6 +189,14 @@ footer{background:var(--dark);color:var(--lightgold);padding:24px 24px 86px;text
 <section class="panel" id="cart" hidden>
 <h2 data-t="myCart">Mon panier</h2>
 <p id="cartCountry" class="muted"></p><div id="items"></div><h3 id="total"></h3>
+<label><span data-t="deliveryCity">Ville de livraison</span><select id="deliveryZone" required></select></label>
+<p id="deliveryZoneNote" class="muted" role="status"></p>
+<button id="retryZones" type="button" data-t="refresh" hidden>Actualiser</button>
+<div id="deliverySummary" class="checkout-summary">
+ <div class="amount-line"><span data-t="subtotal">Sous-total articles</span><strong id="quoteSubtotal"></strong></div>
+ <div class="amount-line"><span data-t="deliveryFee">Frais de livraison</span><strong id="quoteFee"></strong></div>
+ <div class="amount-line amount-final"><span data-t="customerTotal">Total à payer</span><strong id="quoteTotal"></strong></div>
+</div>
 <label><span data-t="payment">Mode de paiement</span><select id="payment"></select></label>
 <p class="muted" data-t="paymentNote">Aucun paiement en ligne. Frais de livraison à confirmer.</p>
 <button id="checkout" data-t="checkout">Passer commande</button>
@@ -128,9 +204,9 @@ footer{background:var(--dark);color:var(--lightgold);padding:24px 24px 86px;text
 <h3 data-t="delivery">Informations de livraison</h3>
 <input name="name" data-ph="fullName" placeholder="Nom complet" required maxlength="100" autocomplete="name">
 <input name="phone" id="phone" type="tel" required maxlength="25" autocomplete="tel">
-<input name="city" data-ph="city" placeholder="Ville" required maxlength="80" autocomplete="address-level2">
+<p id="deliveryCityConfirmed" class="muted"></p>
 <input name="address" data-ph="address" placeholder="Quartier et adresse" required maxlength="250" autocomplete="street-address">
-<button type="submit" data-t="confirmOrder">Confirmer la commande</button>
+<button id="confirmOrderBtn" type="submit" data-t="confirmOrder">Confirmer la commande</button>
 </form>
 <p id="checkoutStatus" class="status" role="status"></p>
 <a id="orderWhatsApp" hidden target="_blank" rel="noopener noreferrer" data-t="sendOrder">Envoyer la référence sur WhatsApp</a>
@@ -200,6 +276,24 @@ footer{background:var(--dark);color:var(--lightgold);padding:24px 24px 86px;text
 <p class="shop-stat-note" data-t="forecastNote">Montants prévisionnels des nouvelles commandes, non encaissés. Aucun versement automatique.</p>
 <div id="adminSales"></div>
 </div>
+<div class="shop-box">
+ <h3 data-t="manageDelivery">Zones et tarifs de livraison</h3>
+ <p class="shop-stat-note" data-t="zoneAdminNote">Les nouveaux tarifs s’appliquent aux prochaines commandes. Les anciennes commandes restent inchangées.</p>
+ <button id="refreshZones" type="button" data-t="refresh">Actualiser</button>
+ <p id="zoneAdminStatus" class="status" role="status"></p>
+ <div id="adminZones"></div>
+ <hr class="section-rule">
+ <form id="zoneForm">
+  <h4 id="zoneFormTitle" data-t="addZone">Ajouter une ville</h4>
+  <label><span data-t="city">Ville</span><input name="city" required maxlength="80"></label>
+  <div class="zone-form-grid">
+   <label><span id="zoneFeeLabel">Tarif de livraison</span><input name="fee" type="number" required min="0" max="100000000" step="1"></label>
+   <label><span id="zoneFreeLabel">Livraison gratuite à partir de (facultatif)</span><input name="free_from" type="number" min="0" max="100000000" step="1"></label>
+  </div>
+  <label class="zone-check"><input type="checkbox" name="active" checked><span data-t="zoneActive">Zone active</span></label>
+  <div class="shop-actions"><button id="saveZone" type="submit" data-t="saveZone">Enregistrer</button><button id="cancelZone" type="button" class="secondary" data-t="cancelEdit" hidden>Annuler</button></div>
+ </form>
+</div>
 <h3 data-t="manageOrders">Gestion des commandes</h3><div id="adminOrders"></div>
 </section>
 <section class="panel" id="history" hidden>
@@ -221,9 +315,9 @@ const copy = {
  country:['Pays','Country'],slogan:['Achetez local, vendez partout.','Shop locally, sell globally.'],
  buyer:['Acheteur','Buyer'],account:['Mon compte','My account'],seller:['Vendeur','Seller'],admin:['Administration','Administration'],
  hero:['Vos envies, sans frontières.','Your desires, without borders.'],heroDesc:['Mode, beauté, technologie et bien plus.','Fashion, beauty, technology and more.'],
- discover:['Découvrir les produits','Discover products'],notice:['Commandes en ligne. Frais de livraison et paiement à confirmer.','Online orders. Delivery fees and payment to be confirmed.'],
+ discover:['Découvrir les produits','Discover products'],notice:['Commandes en ligne. Choisissez votre ville pour calculer la livraison.','Online orders. Choose your city to calculate delivery.'],
  search:['Rechercher un produit…','Search for a product…'],selection:['Notre sélection','Our selection'],cart:['Panier','Cart'],myCart:['Mon panier','My cart'],
- payment:['Mode de paiement','Payment method'],paymentNote:['Aucun paiement en ligne. Frais de livraison à confirmer.','No online payment. Delivery fees to be confirmed.'],
+ payment:['Mode de paiement','Payment method'],paymentNote:['Aucun paiement en ligne. Les frais de livraison sont calculés avant confirmation.','No online payment. Delivery fees are calculated before confirmation.'],
  checkout:['Passer commande','Place order'],delivery:['Informations de livraison','Delivery information'],fullName:['Nom complet','Full name'],
  city:['Ville','City'],address:['Quartier et adresse','Area and address'],confirmOrder:['Confirmer la commande','Confirm order'],sendOrder:['Envoyer la référence sur WhatsApp','Send reference on WhatsApp'],
  email:['Email','Email'],password:['Mot de passe (6 caractères minimum)','Password (minimum 6 characters)'],signIn:['Connexion','Sign in'],signUp:['Créer un compte','Create an account'],signOut:['Déconnexion','Sign out'],
@@ -255,6 +349,12 @@ const copy = {
  noSales:['Aucune vente enregistrée.','No sales recorded.'],saleLines:['Détail des ventes','Sales details'],rate:['Commission','Commission'],
  addProduct:['Ajouter un produit','Add product'],photoUrl:['Ou lien HTTPS d’une photo (facultatif)','Or HTTPS photo link (optional)'],photoHelp:['Si l’envoi d’une photo échoue, utilisez un lien HTTPS public.','If photo upload fails, use a public HTTPS link.'],
  invalidLink:['Utilisez un lien HTTPS valide.','Use a valid HTTPS link.'],
+ deliveryCity:['Ville de livraison','Delivery city'],chooseZone:['Choisir une ville','Choose a city'],subtotal:['Sous-total articles','Item subtotal'],deliveryFee:['Frais de livraison','Delivery fee'],customerTotal:['Total à payer','Total due'],freeDelivery:['Livraison gratuite','Free delivery'],
+ deliveryUnavailable:['Aucune zone de livraison disponible. Contactez MVP MARKET.','No delivery zone available. Contact MVP MARKET.'],chooseCityFirst:['Choisissez votre ville pour calculer les frais.','Choose your city to calculate the fee.'],
+ manageDelivery:['Zones et tarifs de livraison','Delivery zones and rates'],zoneAdminNote:['Les nouveaux tarifs s’appliquent aux prochaines commandes. Les anciennes commandes restent inchangées.','New rates apply to future orders. Previous orders are unchanged.'],
+ addZone:['Ajouter une ville','Add a city'],editZone:['Modifier la zone','Edit zone'],zoneRate:['Tarif de livraison','Delivery rate'],zoneFreeFrom:['Livraison gratuite à partir de (facultatif)','Free delivery from (optional)'],zoneActive:['Zone active','Active zone'],zoneInactive:['Zone désactivée','Inactive zone'],saveZone:['Enregistrer','Save'],cancelEdit:['Annuler','Cancel'],zoneSaved:['Tarif enregistré.','Rate saved.'],noZones:['Aucune zone enregistrée.','No zones recorded.'],
+ noHistoricFee:['Livraison non renseignée (ancienne commande)','Delivery fee not recorded (older order)'],knownFees:['Frais de livraison enregistrés','Recorded delivery fees'],knownTotal:['Total avec livraison enregistrée','Total with recorded delivery'],itemValue:['Montant des articles (commandes)','Order item value'],
+ quoteInvalid:['Montant trop élevé ou panier indisponible.','Amount too high or cart unavailable.'],zoneNameDuplicate:['Cette ville existe déjà. Modifiez son tarif.','This city already exists. Edit its rate.'],quoteChanged:['Les tarifs peuvent avoir changé. Vérifiez le panier avant de confirmer de nouveau.','Rates may have changed. Review your cart before confirming again.'],
  lost:['Produit indisponible','Unavailable product'],loadFail:['Impossible de charger les données. Réessayez.','Could not load data. Try again.'],retry:['Réessayer','Try again'],
 };
 const marketData = {
@@ -297,13 +397,18 @@ const canPublish=()=>isAdmin()||(permanentUser()&&shopsReady&&ownShop?.status===
 const httpsLink=v=>{try{const u=new URL(String(v).trim());return u.protocol==='https:'&&!u.username&&!u.password?u.href:null;}catch{return null;}};
 
 let catalogueReady=false, catalogueError='', ordersError='', refreshSerial=0, orderSerial=0, busy=false, previewURL=null;
+let zones=[],zonesReady=false,zonesError='',zonesSerial=0,editingZoneId=null;
+const MAX_RATE=100000000;
+
 const storeBasket = () => storageSet(basketKey(country),JSON.stringify(basket));
 function selectedMarketText(){return t('marketLabel')+' : '+marketName();}
 function setBusy(state){
  busy=state;
  $('market').disabled=state;
- for(const id of ['seller','delivery','login','shopForm']) for(const n of $(id).querySelectorAll('button,input,select,textarea'))n.disabled=state;
- $('checkout').disabled=state||!catalogueReady||!Object.keys(basket).length;
+ for(const id of ['seller','delivery','login','shopForm','zoneForm']) for(const n of $(id).querySelectorAll('button,input,select,textarea'))n.disabled=state;
+ $('deliveryZone').disabled=state||!zonesReady||!activeZones().length;
+ $('payment').disabled=state;
+ renderDeliverySummary();
  $('logout').disabled=state;
 }
 function updateStatic(){
@@ -327,7 +432,7 @@ function updateStatic(){
  $('whatsapp').href='https://wa.me/971504895696?text='+encodeURIComponent('MVP MARKET — '+marketName());
  $('nav').replaceChildren(...cats.map(c=>{const b=btn(catName(c),()=>{category=c;updateNav();renderCatalog();});b.dataset.cat=c;b.classList.toggle('active',category===c);return b;}));
  $('search').setAttribute('aria-label',t('search'));
- renderCatalog();renderCart();renderInventory();renderOrders();renderAuth();renderShopPanels();
+ renderZoneOptions();renderZoneAdmin();renderCatalog();renderCart();renderInventory();renderOrders();renderAuth();renderShopPanels();
 }
 function updateNav(){for(const b of $('nav').querySelectorAll('button'))b.classList.toggle('active',b.dataset.cat===category);}
 function renderCatalog(){
@@ -375,8 +480,8 @@ function renderCart(){
  }
  if(!Object.keys(basket).length)$('items').append(node('p',t('emptyCart')));
  $('cartBtn').textContent=t('cart')+' ('+count+')';
- $('total').textContent=t('total')+' : '+money(total);
- $('checkout').disabled=busy||!catalogueReady||!count;
+ $('total').textContent=t('subtotal')+' : '+money(total);
+ renderDeliverySummary();
 }
 function renderInventory(){
  const root=$('inventory');root.replaceChildren();if(!canPublish())return;
@@ -405,6 +510,16 @@ function renderInventory(){
  }
  if(!list.length)root.append(node('p',t('none')));
 }
+function orderAmountRows(o){
+ const out=[node('p',t('subtotal')+' : '+money(o.total,o.country_code))];
+ if(o.delivery_fee===null||o.delivery_fee===undefined)out.push(node('small',t('noHistoricFee'),'muted'));
+ else {
+  out.push(node('p',t('deliveryFee')+' : '+money(o.delivery_fee,o.country_code)));
+  const due=o.amount_due??(Number(o.total)+Number(o.delivery_fee));
+  out.push(node('strong',t('customerTotal')+' : '+money(due,o.country_code),'price'));
+ }
+ return out;
+}
 function renderOrders(){
  const personal=$('orders'),admin=$('adminOrders');personal.replaceChildren();admin.replaceChildren();
  if(!user)return;
@@ -412,14 +527,18 @@ function renderOrders(){
  const currentRows=orderRows.filter(o=>o.country_code===country);
  const own=currentRows.filter(o=>o.buyer_id===user.id);
  if(!own.length)personal.append(node('p',t('noOrders')));
- for(const o of own){const row=node('div',undefined,'item');row.append(node('span',money(o.total,o.country_code)+' — '+statusName(o.status)),node('small',String(o.id),'muted'));personal.append(row);}
+ for(const o of own){const row=node('div',undefined,'item');const detail=node('div');detail.append(node('strong',statusName(o.status)),...orderAmountRows(o),node('p',o.city||''),node('small',String(o.id),'muted'));row.append(detail);personal.append(row);}
  if(!isAdmin())return;
  const stats=node('div',undefined,'stats');
- const statItems=[[t('orderValue'),money(currentRows.reduce((a,o)=>a+Number(o.total||0),0),country)],[t('orders'),currentRows.length],...statuses.map(s=>[statusName(s),currentRows.filter(o=>o.status===s).length])];
+ const recorded=currentRows.filter(o=>o.delivery_fee!==null&&o.delivery_fee!==undefined);
+ const statItems=[[t('itemValue'),money(currentRows.reduce((a,o)=>a+Number(o.total||0),0),country)],
+ [t('knownFees'),money(recorded.reduce((a,o)=>a+Number(o.delivery_fee),0),country)],
+ [t('knownTotal'),money(recorded.reduce((a,o)=>a+Number(o.amount_due??(Number(o.total)+Number(o.delivery_fee))),0),country)],
+ [t('orders'),currentRows.length],...statuses.map(s=>[statusName(s),currentRows.filter(o=>o.status===s).length])];
  for(const [label,value] of statItems){const card=node('div',undefined,'stat');card.append(node('span',label),node('strong',String(value)));stats.append(card);}admin.append(stats);
  for(const o of currentRows){
   const card=node('div',undefined,'item'),detail=node('div');
-  detail.append(node('strong',o.customer_name),node('p',o.phone),node('p',[o.city,o.address].filter(Boolean).join(' — ')),node('p',money(o.total,o.country_code)+' — '+statusName(o.status)),node('p',payName(o.payment_method)),node('small',String(o.id),'muted'));
+  detail.append(node('strong',o.customer_name),node('p',o.phone),node('p',[o.city,o.address].filter(Boolean).join(' — ')),node('p',statusName(o.status)),...orderAmountRows(o),node('p',payName(o.payment_method)),node('small',String(o.id),'muted'));
   for(const i of Array.isArray(o.items)?o.items:[])detail.append(node('p',i.name+' × '+i.quantity));
   card.append(detail);
   const index=statuses.indexOf(o.status),next=index>=0?statuses[index+1]:null;
@@ -491,19 +610,20 @@ async function refreshOrders(){
 function switchMarket(code){
  if(busy||!marketData[code]||code===country){$('market').value=country;return;}
  storeBasket();country=code;storageSet('mvp_market_country',code);
- basket=readBasket(code);products=[];visibleProducts=[];orderRows=[];resetShopState();catalogueReady=false;catalogueError='';ordersError='';
+ basket=readBasket(code);products=[];visibleProducts=[];orderRows=[];resetShopState();resetZones();catalogueReady=false;catalogueError='';ordersError='';
  category='Tout';$('search').value='';$('delivery').reset();$('delivery').hidden=true;$('orderWhatsApp').hidden=true;message('checkoutStatus','');
  $('seller').reset();clearPreview();message('status','');
- updateStatic();refreshProducts();refreshOrders();refreshShops();
+ updateStatic();refreshProducts();refreshOrders();refreshShops();refreshDeliveryZones();
 }
 $('market').onchange=e=>switchMarket(e.target.value);
 for(const l of ['fr','en'])$(l).onclick=()=>{lang=l;storageSet('mvp_language',l);updateStatic();};
-for(const b of document.querySelectorAll('[data-role]'))b.onclick=()=>{if(busy)return;showPage(b.dataset.role);if(['admin','buyer'].includes(page))refreshOrders();if(['vendor','admin'].includes(page))refreshShops();};
+for(const b of document.querySelectorAll('[data-role]'))b.onclick=()=>{if(busy)return;showPage(b.dataset.role);if(['admin','buyer'].includes(page))refreshOrders();if(['vendor','admin'].includes(page))refreshShops();if(['admin','buyer'].includes(page))refreshDeliveryZones();};
 $('search').oninput=renderCatalog;
 $('discover').onclick=()=>$('heading').scrollIntoView({behavior:'smooth'});
-$('cartBtn').onclick=()=>{$('cart').hidden=false;$('cart').scrollIntoView({behavior:'smooth'});};
+$('cartBtn').onclick=()=>{$('cart').hidden=false;$('cart').scrollIntoView({behavior:'smooth'});if(!busy)refreshDeliveryZones();};
 $('checkout').onclick=()=>{
  if(busy||!catalogueReady)return;
+ if(!currentQuote())return alert(t('chooseCityFirst'));
  if(!validLines().length)return alert(t('emptyCart'));
  if(validLines().some(p=>basket[p.id]>Number(p.stock)))return alert(t('stockError'));
  $('delivery').hidden=false;$('orderWhatsApp').hidden=true;message('checkoutStatus','');
@@ -511,6 +631,9 @@ $('checkout').onclick=()=>{
 $('delivery').onsubmit=async e=>{
  e.preventDefault();
  if(busy||!db||!catalogueReady)return;
+ const quote=currentQuote();
+ if(!quote)return message('checkoutStatus',t('chooseCityFirst'),true);
+ if(!Number.isSafeInteger(quote.total)||quote.subtotal<=0)return message('checkoutStatus',t('quoteInvalid'),true);
  const items=Object.fromEntries(validLines().map(p=>[p.id,basket[p.id]]));
  if(!Object.keys(items).length)return alert(t('emptyCart'));
  if(validLines().some(p=>basket[p.id]>Number(p.stock)))return alert(t('stockError'));
@@ -520,15 +643,15 @@ $('delivery').onsubmit=async e=>{
  try{
   if(!user){const {data,error}=await db.auth.signInAnonymously();if(error)throw error;user=data.user;renderAuth();}
   if(!user)throw new Error(t('noSession'));
-  const {data,error}=await db.rpc('create_order',{p_name:f.get('name').trim(),p_phone:f.get('phone').trim(),p_city:f.get('city').trim(),p_address:f.get('address').trim(),p_items:items,p_payment:payment});
+  const {data,error}=await db.rpc('create_order_with_delivery',{p_name:f.get('name').trim(),p_phone:f.get('phone').trim(),p_zone_id:quote.zone.id,p_address:f.get('address').trim(),p_items:items,p_payment:payment,p_expected_subtotal:quote.subtotal,p_expected_fee:quote.fee});
   if(error)throw error;
   basket=Object.create(null);storeBasket();renderCart();$('delivery').reset();$('delivery').hidden=true;
-  const confirmation=t('orderSaved')+data;
+  const confirmation=t('orderSaved')+data+' · '+t('customerTotal')+' : '+money(quote.total,code);
   message('checkoutStatus',confirmation);
   $('orderWhatsApp').href='https://wa.me/971504895696?text='+encodeURIComponent('MVP MARKET — '+marketName(code)+'\n'+confirmation+'\n'+t('orderMessage'));
   $('orderWhatsApp').hidden=false;
   await Promise.all([refreshProducts(),refreshOrders(),refreshShops()]);
- }catch(e){message('checkoutStatus',errorMessage(e),true);}finally{setBusy(false);renderCart();}
+ }catch(e){message('checkoutStatus',errorMessage(e)+' — '+t('quoteChanged'),true);await Promise.all([refreshProducts(),refreshDeliveryZones()]);}finally{setBusy(false);renderCart();}
 };
 async function login(signup){
  if(busy||!db||!$('login').reportValidity())return;
@@ -684,7 +807,7 @@ async function refreshShops(){
 }
 $('sellerLoginBtn').onclick=()=>showPage('account');
 $('refreshShop').onclick=()=>{if(!busy)refreshShops();};
-$('refreshAdmin').onclick=()=>{if(!busy)Promise.all([refreshShops(),refreshOrders(),refreshProducts()]);};
+$('refreshAdmin').onclick=()=>{if(!busy)Promise.all([refreshShops(),refreshOrders(),refreshProducts(),refreshDeliveryZones()]);};
 $('shopForm').onsubmit=async e=>{
  e.preventDefault();if(busy||!permanentUser()||isAdmin()||!shopsReady||shopError||!db)return;
  const f=new FormData(e.target),uid=user.id,code=country,name=String(f.get('shop_name')||'').trim(),link=String(f.get('logo_url')||'').trim();
@@ -700,21 +823,121 @@ $('shopForm').onsubmit=async e=>{
   message('shopStatus',t('shopSaved'));await refreshShops();
  }catch(e){message('shopStatus',errorMessage(e),true);}finally{setBusy(false);}
 };
+// Delivery quotes and administration
+function activeZones(){
+ return zones.filter(z=>z.country_code===country&&z.active===true&&Number.isSafeInteger(Number(z.fee))&&Number(z.fee)>=0&&(z.free_from===null||z.free_from===undefined||(Number.isSafeInteger(Number(z.free_from))&&Number(z.free_from)>=0)));
+}
+function currentQuote(){
+ if(!zonesReady||zonesError||!catalogueReady)return null;
+ const zone=activeZones().find(z=>z.id===$('deliveryZone').value);
+ if(!zone)return null;
+ const lines=validLines();
+ if(!lines.length||Object.keys(basket).some(id=>!lines.some(p=>p.id===id)))return null;
+ const subtotal=lines.reduce((s,p)=>s+Number(p.price)*basket[p.id],0);
+ if(!Number.isSafeInteger(subtotal)||subtotal<=0)return null;
+ const fee=zone.free_from!==null&&zone.free_from!==undefined&&subtotal>=Number(zone.free_from)?0:Number(zone.fee);
+ if(!Number.isSafeInteger(subtotal+fee))return null;
+ return {zone,subtotal,fee,total:subtotal+fee};
+}
+function renderDeliverySummary(){
+ const quote=currentQuote(),subtotal=validLines().reduce((a,p)=>a+Number(p.price)*basket[p.id],0);
+ const selected=activeZones().find(z=>z.id===$('deliveryZone').value);
+ $('quoteSubtotal').textContent=money(subtotal);
+ $('quoteFee').textContent=quote?(quote.fee===0?t('freeDelivery'):money(quote.fee)):'—';
+ $('quoteTotal').textContent=quote?money(quote.total):'—';
+ $('deliveryCityConfirmed').textContent=selected?t('deliveryCity')+' : '+selected.city:'';
+ $('checkout').disabled=busy||!quote;
+ $('confirmOrderBtn').disabled=busy||!quote;
+}
+function renderZoneOptions(){
+ const old=$('deliveryZone').value;
+ const list=activeZones();
+ $('deliveryZone').replaceChildren(option(t('chooseZone'),''),...list.map(z=>option(z.city+' · '+money(z.fee),z.id)));
+ $('deliveryZone').value=list.some(z=>z.id===old)?old:'';
+ $('deliveryZone').disabled=busy||!zonesReady||!list.length;
+ const text=zonesError?zonesError:!zonesReady?t('loading'):!list.length?t('deliveryUnavailable'):$('deliveryZone').value?'':t('chooseCityFirst');
+ message('deliveryZoneNote',text,!!zonesError);
+ $('retryZones').hidden=!zonesError;
+ renderDeliverySummary();
+}
+function resetZoneEditor(){
+ editingZoneId=null;$('zoneForm').reset();$('zoneForm').elements.active.checked=true;$('cancelZone').hidden=true;
+ $('zoneFormTitle').textContent=t('addZone');
+}
+function resetZones(){
+ zonesSerial++;zones=[];zonesReady=false;zonesError='';$('deliveryZone').value='';resetZoneEditor();message('zoneAdminStatus','');
+}
+function renderZoneAdmin(){
+ const root=$('adminZones');root.replaceChildren();
+ $('zoneFormTitle').textContent=t(editingZoneId?'editZone':'addZone');
+ $('zoneFeeLabel').textContent=t('zoneRate')+' ('+marketData[country].currency+')';
+ $('zoneFreeLabel').textContent=t('zoneFreeFrom')+' · '+marketData[country].currency;
+ $('zoneForm').hidden=!isAdmin();
+ if(!isAdmin())return;
+ if(zonesError){root.append(node('p',zonesError,'error'));return;}
+ if(!zonesReady){root.append(node('p',t('loading')));return;}
+ for(const z of zones){
+  const row=node('div',undefined,'zone-row'),head=node('div',undefined,'zone-head'),detail=node('div');
+  detail.append(node('strong',z.city),node('p',money(z.fee)));
+  if(z.free_from!==null&&z.free_from!==undefined)detail.append(node('small',t('zoneFreeFrom')+' : '+money(z.free_from),'muted'));
+  detail.append(node('p',t(z.active?'zoneActive':'zoneInactive'),'muted'));
+  const edit=btn(t('edit'),()=>{
+   if(busy||!isAdmin())return;
+   editingZoneId=z.id;
+   const form=$('zoneForm');form.elements.city.value=z.city;form.elements.fee.value=z.fee;
+   form.elements.free_from.value=z.free_from??'';form.elements.active.checked=z.active===true;
+   $('zoneFormTitle').textContent=t('editZone');$('cancelZone').hidden=false;form.scrollIntoView({behavior:'smooth'});
+  });
+  head.append(detail,edit);row.append(head);root.append(row);
+ }
+ if(!zones.length)root.append(node('p',t('noZones')));
+}
+async function refreshDeliveryZones(){
+ const seq=++zonesSerial,code=country,uid=user?.id,admin=isAdmin();
+ zonesReady=false;zonesError='';renderZoneOptions();renderZoneAdmin();
+ try{
+  if(!db)throw new Error(t('loadFail'));
+  let q=db.from('delivery_zones').select('id,country_code,city,fee,free_from,active').eq('country_code',code).order('city');
+  if(!admin)q=q.eq('active',true);
+  const {data,error}=await q;
+  if(seq!==zonesSerial||code!==country||uid!==user?.id)return;
+  if(error)throw error;zones=data||[];zonesReady=true;
+ }catch(e){if(seq!==zonesSerial||code!==country||uid!==user?.id)return;zones=[];zonesError=errorMessage(e);}
+ renderZoneOptions();renderZoneAdmin();
+}
+$('deliveryZone').onchange=()=>{renderDeliverySummary();if(currentQuote())message('deliveryZoneNote','');};
+$('retryZones').onclick=()=>{if(!busy)refreshDeliveryZones();};
+$('refreshZones').onclick=()=>{if(!busy)refreshDeliveryZones();};
+$('cancelZone').onclick=()=>{if(!busy)resetZoneEditor();};
+$('zoneForm').onsubmit=async e=>{
+ e.preventDefault();
+ if(busy||!isAdmin()||!db||!zonesReady)return;
+ const f=new FormData(e.target),code=country,city=String(f.get('city')||'').trim(),rawFee=String(f.get('fee')??'').trim(),rawFree=String(f.get('free_from')??'').trim(),fee=Number(rawFee),free=rawFree===''?null:Number(rawFree),id=editingZoneId;
+ if(!city||city.length>80||!rawFee||!Number.isSafeInteger(fee)||fee<0||fee>MAX_RATE||(free!==null&&(!Number.isSafeInteger(free)||free<0||free>MAX_RATE)))return message('zoneAdminStatus',t('invalid'),true);
+ if(zones.some(z=>z.id!==id&&z.city.trim().toLocaleLowerCase()===city.toLocaleLowerCase()))return message('zoneAdminStatus',t('zoneNameDuplicate'),true);
+ const values={city,fee,free_from:free,active:$('zoneForm').elements.active.checked};
+ setBusy(true);message('zoneAdminStatus',t('submitting'));
+ try {
+  const q=id?db.from('delivery_zones').update(values).eq('id',id).eq('country_code',code).select('id').single():db.from('delivery_zones').insert({...values,country_code:code});
+  const {error}=await q;if(error)throw error;
+  resetZoneEditor();message('zoneAdminStatus',t('zoneSaved'));await refreshDeliveryZones();
+ }catch(e){message('zoneAdminStatus',errorMessage(e),true);}finally{setBusy(false);}
+};
 updateStatic();showPage('buyer');
 if(db){
  db.auth.onAuthStateChange((_event,session)=>{
   user=session?.user||null;
   resetShopState();
-  setTimeout(()=>{renderAuth();renderInventory();renderShopPanels();refreshOrders();refreshProducts();refreshShops();},0);
+  setTimeout(()=>{renderAuth();renderInventory();renderShopPanels();resetZoneEditor();refreshOrders();refreshProducts();refreshShops();refreshDeliveryZones();},0);
  });
  db.channel('mvp-market-orders-v2').on('postgres_changes',{event:'*',schema:'public',table:'orders'},payload=>{
   if(!user||payload.new?.country_code!==country)return;
   if(payload.eventType==='INSERT'&&isAdmin())alert(t('realtime'));
-  if(payload.eventType==='UPDATE'&&payload.new?.buyer_id===user.id)message('checkoutStatus',statusName(payload.new.status));
+  if(payload.eventType==='UPDATE'&&payload.new?.buyer_id===user.id&&payload.old?.status&&payload.old.status!==payload.new.status)message('checkoutStatus',statusName(payload.new.status));
   refreshOrders();refreshShops();
  }).subscribe();
 }
-refreshProducts();
+refreshProducts();refreshDeliveryZones();
 </script>
 </body>
 </html>
