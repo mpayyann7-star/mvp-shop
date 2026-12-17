@@ -267,6 +267,10 @@ footer{background:var(--dark);color:var(--lightgold);padding:24px 24px 86px;text
 <input name="name" data-ph="productName" placeholder="Nom du produit" required maxlength="100">
 <textarea name="description" data-ph="description" placeholder="Description du produit" maxlength="500"></textarea>
 <input name="price" id="price" type="number" min="1" max="100000000" step="1" required>
+<div id="sharedPriceBox" hidden>
+<label><span id="sharedPriceLabel"></span><input name="other_price" id="otherPrice" type="number" min="1" max="100000000" step="1"></label>
+<p class="muted" id="sharedPriceHint"></p>
+</div>
 <input name="stock" type="number" min="1" max="100000" step="1" data-ph="stock" placeholder="Quantité en stock" required>
 <label><span data-t="category">Catégorie</span><select name="cat" id="sellerCat" required></select></label>
 <label><span data-t="photo">Photo du produit (facultatif)</span><input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp"></label>
@@ -443,6 +447,7 @@ function updateStatic(){
  $('welcome').textContent=t('welcome')+' · '+marketName();
  $('phone').placeholder=(lang==='en'?'Phone ':'Téléphone ')+marketData[country].phone;
  $('price').placeholder=(lang==='en'?'Price ':'Prix ')+marketData[country].currency;
+ updateSharedPriceUI();
  for(const id of ['cartCountry','sellerCountry','adminCountry','historyCountry'])$(id).textContent=selectedMarketText();
  $('footerPayment').textContent=marketData[country].pay.map(payName).join(' · ');
  $('whatsapp').href='https://wa.me/971504895696?text='+encodeURIComponent('MVP MARKET — '+marketName());
@@ -505,7 +510,9 @@ function renderInventory(){
  const list=products.filter(p=>p.seller_id===user.id);
  for(const p of list){
   const row=node('div',undefined,'item');
-  row.append(node('span',p.name+' · '+money(p.price,p.country_code)+' · '+t('stockLabel')+' '+p.stock));
+  const label=node('span',p.name+' · '+money(p.price,p.country_code)+' · '+t('stockLabel')+' '+p.stock);
+  if(p.shared_stock_id)label.append(node('small',lang==='en'?'Shared stock CM / AE':'Stock commun CM / AE','muted'));
+  row.append(label);
   const buttons=node('div',undefined,'buttons');
   buttons.append(btn(t('edit'),async()=>{
    if(!canPublish()||busy)return;
@@ -517,12 +524,30 @@ function renderInventory(){
     if(error)throw error;await refreshProducts();
    }catch(e){message('status',errorMessage(e),true);}finally{setBusy(false);}
   }),btn(t('remove'),async()=>{
-   if(!canPublish()||busy||!confirm(t('removeConfirm')))return;
+   const confirmText=p.shared_stock_id?(lang==='en'?'Remove this market listing only? The other market stays available.':'Retirer uniquement la fiche de ce marché ? L’autre marché reste disponible.'):t('removeConfirm');
+   if(!canPublish()||busy||!confirm(confirmText))return;
    setBusy(true);try{
     const {error}=await db.from('products').delete().eq('id',p.id).eq('country_code',p.country_code).eq('seller_id',user.id).select('id').single();
     if(error)throw error;delete basket[p.id];storeBasket();await refreshProducts();
    }catch(e){message('status',errorMessage(e),true);}finally{setBusy(false);}
-  }));row.append(buttons);root.append(row);
+  }));
+  if(isAdmin()){
+    const other=p.country_code==='CM'?'AE':'CM';
+    buttons.append(btn(lang==='en'?'Publish in '+marketName(other):'Publier aussi : '+marketName(other),async()=>{
+      if(busy||!isAdmin())return;
+      const price=prompt((lang==='en'?'Price in ':'Prix pour ')+marketName(other)+' ('+marketData[other].currency+')');
+      if(price===null)return;
+      if(!price.trim()||!Number.isSafeInteger(+price)||+price<1||+price>100000000)return alert(t('invalid'));
+      setBusy(true);
+      try{
+        const {error}=await db.rpc('mvp_publish_other_market',{p_product_id:p.id,p_other_price:+price});
+        if(error)throw error;
+        message('status',lang==='en'?'Published with shared stock.':'Publié avec stock commun.');
+        await refreshProducts();
+      }catch(e){message('status',errorMessage(e),true);}finally{setBusy(false);}
+    }));
+  }
+  row.append(buttons);root.append(row);
  }
  if(!list.length)root.append(node('p',t('none')));
 }
@@ -692,6 +717,8 @@ $('seller').onsubmit=async e=>{
  const form=e.target,f=new FormData(form),file=$('photoInput').files[0],code=country,uid=user.id;
  const price=Number(f.get('price')),stock=Number(f.get('stock')),name=String(f.get('name')).trim();
  if(!name||!Number.isSafeInteger(price)||price<1||price>100000000||!Number.isSafeInteger(stock)||stock<1||stock>100000||!cats.slice(1).includes(f.get('cat')))return message('status',t('invalid'),true);
+ const otherRaw=String(f.get('other_price')||'').trim(),otherPrice=Number(otherRaw),shared=isAdmin()&&otherRaw!=='';
+ if(shared&&(!Number.isSafeInteger(otherPrice)||otherPrice<1||otherPrice>100000000))return message('status',t('invalid'),true);
  const link=String(f.get('photo_url')||'').trim();
  if(link&&!httpsLink(link))return message('status',t('invalidLink'),true);
  let path=null,photo=link?httpsLink(link):null;setBusy(true);message('status',t('publishing'));
@@ -703,7 +730,10 @@ $('seller').onsubmit=async e=>{
    const {error}=await db.storage.from('Product-image').upload(candidate,file,{upsert:false});
    if(error)throw error;path=candidate;photo=db.storage.from('Product-image').getPublicUrl(path).data.publicUrl;
   }
-  const {error}=await db.from('products').insert({seller_id:uid,country_code:code,name,description:String(f.get('description')).trim(),category:f.get('cat'),price,stock,image_url:photo});
+  const {error}=shared?await db.rpc('mvp_create_shared_product',{
+    p_name:name,p_description:String(f.get('description')).trim(),p_category:f.get('cat'),
+    p_price_cm:code==='CM'?price:otherPrice,p_price_ae:code==='AE'?price:otherPrice,p_stock:stock,p_image_url:photo
+  }):await db.from('products').insert({seller_id:uid,country_code:code,name,description:String(f.get('description')).trim(),category:f.get('cat'),price,stock,image_url:photo});
   if(error)throw error;path=null;form.reset();clearPreview();message('status',t('published'));await refreshProducts();
  }catch(e){if(path){try{await db.storage.from('Product-image').remove([path]);}catch{}}message('status',errorMessage(e),true);}finally{setBusy(false);}
 };
@@ -742,7 +772,15 @@ function renderSales(root,rows,admin){
   root.append(row);
  }
 }
+function updateSharedPriceUI(){
+ const admin=isAdmin(), other=country==='CM'?'AE':'CM';
+ $('sharedPriceBox').hidden=!admin;
+ if(!admin)$('otherPrice').value='';
+ $('sharedPriceLabel').textContent=(lang==='en'?'Other market price (optional) — ':'Prix dans l’autre marché (facultatif) — ')+marketName(other)+' · '+marketData[other].currency;
+ $('sharedPriceHint').textContent=lang==='en'?'Enter both prices to publish in both markets with one shared stock.':'Renseignez les deux prix pour publier dans les deux pays avec un seul stock.';
+}
 function renderShopPanels(){
+ updateSharedPriceUI();
  const registered=permanentUser(),admin=isAdmin();
  $('shopGuest').hidden=registered;
  $('shopPanel').hidden=!registered;
@@ -948,6 +986,13 @@ if(db){
   resetShopState();
   setTimeout(()=>{renderAuth();renderInventory();renderShopPanels();resetZoneEditor();refreshOrders();refreshProducts();refreshShops();refreshDeliveryZones();},0);
  });
+ let productRefreshTimer;
+ db.channel('mvp-market-products-common').on('postgres_changes',{event:'*',schema:'public',table:'products'},()=>{
+  clearTimeout(productRefreshTimer);
+  const retry=()=>{if(busy){productRefreshTimer=setTimeout(retry,1000);return;}refreshProducts();};
+  productRefreshTimer=setTimeout(retry,350);
+ }).subscribe();
+ window.addEventListener('focus',()=>{if(!busy)refreshProducts();});
  db.channel('mvp-market-orders-v2').on('postgres_changes',{event:'*',schema:'public',table:'orders'},payload=>{
   if(!user||payload.new?.country_code!==country)return;
   if(payload.eventType==='INSERT'&&isAdmin())alert(t('realtime'));
